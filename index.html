@@ -3,721 +3,3608 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>部隊點名系統 v4.0（操作優化版）</title>
+<meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
+<meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、事故備註、歷史紀錄與一鍵產出值星／營士督回報。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>部隊點名系統 v5.0</title>
 <style>
-:root{
-  --bg: #f5f7fa;
-  --card: #ffffff;
-  --text: #1f2937;
-  --primary: #2563eb;
-  --nav-height: 65px;
-  --safe-area-bottom: env(safe-area-inset-bottom);
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --primary: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --primary-border: #bfdbfe;
+  --primary-text: #1e40af;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success-text: #047857;
+
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-text: #b45309;
+
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-text: #b91c1c;
+
+  --hero-bg: #1e3a8a;
+  --hero-grad: linear-gradient(135deg, #1e40af 0%, #1d4ed8 60%, #2563eb 100%);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.22);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --nav-height: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
-*{box-sizing:border-box}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background:var(--bg); color:var(--text); margin:0; padding:0;
-  text-align:center; user-select:none; -webkit-tap-highlight-color:transparent;
-  padding-bottom: calc(var(--nav-height) + var(--safe-area-bottom) + 20px);
-  overflow-y: scroll;
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-subtle: #243247;
+  --surface-hover: #293850;
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --border-strong: #475569;
+
+  --primary: #3b82f6;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --primary-border: rgba(59, 130, 246, 0.35);
+  --primary-text: #93c5fd;
+
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.15);
+  --success-border: rgba(16, 185, 129, 0.35);
+  --success-text: #6ee7b7;
+
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.15);
+  --warning-border: rgba(245, 158, 11, 0.35);
+  --warning-text: #fcd34d;
+
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.15);
+  --danger-border: rgba(239, 68, 68, 0.35);
+  --danger-text: #fca5a5;
+
+  --btn-success-bg: #059669;
+  --hero-bg: #1e293b;
+  --hero-grad: linear-gradient(135deg, #1e293b 0%, #1d4ed8 140%);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.55);
 }
 
-/* ========== 共用樣式 ========== */
-.page-view { display: none; padding: 15px; max-width: 600px; margin: 0 auto; animation: fadeIn 0.3s; }
-.page-view.active { display: block; }
-@keyframes fadeIn { from{opacity:0; transform:translateY(5px)} to{opacity:1; transform:translateY(0)} }
+*, *::before, *::after { box-sizing: border-box; }
 
-.card-box { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 12px; }
-.section-title { font-size: 1.1rem; font-weight: 800; text-align: left; margin-bottom: 12px; display: flex; align-items: center; gap:8px; color: #374151; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
 
-.btn { border: none; border-radius: 12px; padding: 12px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
-.btn:active { transform: scale(0.97); filter: brightness(0.95); }
-.btn-blue { background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; }
-.btn-green { background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; }
-.btn-green-solid{background:#059669;color:#fff;border:1px solid #059669;box-shadow:0 4px 10px rgba(5,150,105,.22)}.btn-green-solid:active{box-shadow:0 1px 3px rgba(5,150,105,.2)}
-.btn-red { background: #fef2f2; color: #dc2626; border: 1px solid #fee2e2; }
-.btn-org { background: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; }
-.btn-dark { background: #374151; color: white; }
+body {
+  min-height: 100vh;
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 28px);
+}
 
-/* 底部導覽列 */
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* ========== 頁面容器 ========== */
+.page-view {
+  display: none;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px 14px 24px;
+}
+.page-view.active {
+  display: block;
+  animation: fadeUp 0.2s ease-out;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ========== 按鈕 ========== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 600;
+  background: var(--surface-subtle);
+  color: var(--text);
+  transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.48; cursor: not-allowed; }
+.btn:focus-visible, .icon-btn:focus-visible, .nav-item:focus-visible, .stat-tile:focus-visible {
+  outline: 3px solid var(--primary-border);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.24);
+}
+.btn-primary-soft {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border-color: var(--primary-border);
+}
+.btn-success {
+  background: var(--btn-success-bg, var(--success));
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.24);
+}
+.btn-success-soft {
+  background: var(--success-soft);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+.btn-warning-soft {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  border-color: var(--warning-border);
+}
+.btn-danger-soft {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+.btn-outline {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-color: var(--border-strong);
+}
+.btn-sm {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  border-radius: 8px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.icon-btn:active { background: var(--surface-hover); }
+
+.form-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.96rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+textarea.form-control {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+/* ========== 底部導覽列 ========== */
 .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-height) + var(--safe-area-bottom));
-    background: #ffffff; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around;
-    padding-bottom: var(--safe-area-bottom); z-index: 1000; box-shadow: 0 -4px 20px rgba(0,0,0,0.03);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--nav-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+  z-index: 1000;
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04);
 }
-.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9ca3af; font-size: 0.75rem; gap: 4px; cursor: pointer; }
-.nav-icon { font-size: 1.4rem; margin-bottom: 2px; transition: 0.2s; }
-.nav-item.active { color: var(--primary); font-weight: 600; }
-.nav-item.active .nav-icon { transform: translateY(-2px); }
+.bottom-nav-inner {
+  display: flex;
+  width: 100%;
+  max-width: 640px;
+}
+.nav-item {
+  position: relative;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 6px 4px;
+  transition: color 0.15s ease;
+}
+.nav-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+.nav-item.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+.nav-item.active .nav-icon {
+  transform: translateY(-1px);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 28%;
+  right: 28%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--primary);
+}
+.nav-badge {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 22px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--warning);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  display: none;
+}
+.nav-badge.show { display: inline-block; }
+.nav-dot {
+  position: absolute;
+  top: 8px;
+  right: calc(50% - 14px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  display: none;
+}
+.nav-dot.show { display: block; }
 
-/* 總覽頁 */
-.hero-header { background:linear-gradient(135deg,#3b82f6 0%,#2563eb 100%);color:#fff;border-radius:15px;padding:12px 15px;text-align:left;margin-bottom:10px;box-shadow:0 6px 16px -7px rgba(37,99,235,.65);display:flex;align-items:center;gap:12px }
-.time-big { font-size:1.35rem; font-weight:800;letter-spacing:.5px;white-space:nowrap }
-.hero-header #dash-date{font-size:.72rem!important;margin:0!important;white-space:nowrap}.hero-header #dash-unit{margin:0!important;font-size:.8rem!important;opacity:.9!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
-.stat-box { background: white; padding: 15px; border-radius: 16px; text-align: center; border: 1px solid #f3f4f6; }
-.sb-val { font-size: 1.8rem; font-weight: 800; line-height: 1; }
-.rank-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-.rank-table th { text-align:left;color:#64748b;padding:9px 4px;font-weight:700;font-size:.78rem;background:#f8fafc;border-bottom:1px solid #e5e7eb; }
-.rank-table td { padding: 12px 4px; font-weight: 600; border-bottom: 1px solid #f3f4f6; }
-.dashboard-tabs{display:flex;background:#e5e7eb;border-radius:11px;padding:3px;margin:0 0 10px}.dashboard-tab{flex:1;border:0;border-radius:8px;padding:9px 6px;background:transparent;color:#64748b;font-weight:700;cursor:pointer}.dashboard-tab.active{background:#fff;color:#2563eb;box-shadow:0 1px 3px rgba(0,0,0,.08)}.dashboard-panel{display:none}.dashboard-panel.active{display:block}.rank-progress{height:4px;background:#d1fae5;border-radius:99px;overflow:hidden;margin-top:4px}.rank-progress>i{display:block;height:100%;background:#10b981;border-radius:99px}.zero{color:#cbd5e1;font-weight:500}.report-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;background:#fff;border-radius:15px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+/* ========== 1. 總覽頁 ========== */
+.hero {
+  background: var(--hero-grad);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-md);
+}
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hero-meta {
+  min-width: 0;
+  flex: 1;
+}
+.hero-unit {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-date {
+  font-size: 0.78rem;
+  opacity: 0.88;
+  margin-top: 2px;
+}
+.hero-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.hero-time {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.hero-theme-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-progress {
+  margin-top: 12px;
+}
+.hero-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  opacity: 0.92;
+  margin-bottom: 5px;
+}
+.hero-progress-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.hero-progress-fill {
+  height: 100%;
+  background: #6ee7b7;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
 
-/* 點名頁 */
-.sticky-top-bar { position:sticky;top:0;z-index:90;background:var(--bg);margin:-15px -15px 7px;padding:9px 15px 2px;backdrop-filter:blur(8px);border-bottom:1px solid rgba(0,0,0,.05); }
-.mini-stats { display:grid;grid-template-columns:repeat(3,1fr);align-items:center;background:#1f2937;color:#fff;padding:7px 6px;border-radius:11px;margin-bottom:7px;font-size:.73rem;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.08) }
-.mini-stat{padding:0 5px;text-align:center;border-right:1px solid rgba(255,255,255,.18)}.mini-stat:last-child{border:0}.mini-stat b{display:block;font-size:1.05rem;line-height:1.12}.mini-stat.present b{color:#6ee7b7}.mini-stat.special b{color:#93c5fd}.mini-stat.pending b{color:#fcd34d}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 6px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+.stat-tile:active { transform: scale(0.97); }
+.stat-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.stat-tile.is-present .stat-value { color: var(--success); }
+.stat-tile.is-excused .stat-value { color: var(--primary); }
+.stat-tile.is-pending .stat-value { color: var(--warning); }
 
-/* 控制按鈕區 */
-.control-row { display:flex;gap:7px;margin-bottom:7px; }
-.control-row .search-input{margin:0;flex:1;height:44px;padding:9px 11px}.quick-present{width:auto!important;white-space:nowrap;min-height:44px;padding:9px 10px!important;font-size:.82rem!important}
+.home-quick-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
 
-.filter-tabs { display:flex;flex-wrap:nowrap;gap:7px;margin-bottom:5px;overflow-x:auto;padding:1px 0 3px;-webkit-overflow-scrolling:touch;scrollbar-width:none }.filter-tabs::-webkit-scrollbar{display:none}
-.ft-btn { flex:0 0 auto;white-space:nowrap;padding:7px 13px;border-radius:20px;background:#e5e7eb;color:#4b5563;font-size:.82rem;font-weight:650;border:none;min-height:34px; }
-.ft-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
+.segmented {
+  display: flex;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-bottom: 10px;
+}
+.seg-btn {
+  flex: 1;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.dash-panel { display: none; }
+.dash-panel.active { display: block; }
 
-.search-input { width: 100%; padding: 10px 12px; border: none; background: white; border-radius: 12px; font-size: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom: 10px; }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.data-table th {
+  text-align: center;
+  padding: 8px 4px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+.data-table th:first-child,
+.data-table td:first-child {
+  text-align: left;
+  padding-left: 8px;
+}
+.data-table td {
+  text-align: center;
+  padding: 10px 4px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+.data-table tr:last-child td { border-bottom: 0; }
+.data-table tr.total-row td {
+  background: var(--surface-subtle);
+  font-weight: 800;
+  border-top: 1px solid var(--border-strong);
+}
+.rank-bar {
+  height: 4px;
+  max-width: 52px;
+  margin: 4px auto 0;
+  background: var(--success-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.rank-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  border-radius: 999px;
+}
+.zero-val { color: var(--text-muted); opacity: 0.45; font-weight: 500; }
+.c-present { color: var(--success); }
+.c-excused { color: var(--primary); }
+.c-pending { color: var(--warning); }
 
-.roster-grid { display:flex;flex-direction:column;gap:3px; }
-.r-card { background:white;border-radius:9px;padding:4px 5px 4px 10px;min-height:48px;height:48px;display:flex;align-items:center;gap:7px;box-shadow:none;cursor:pointer;border:1px solid #e5e7eb;transition:.1s;user-select:none;text-align:left; }
-.r-card:active { transform:scale(.985); }.r-card.st-u{border-left:5px solid #94a3b8;background:#fff}.r-card.st-u .rc-name{color:#374151}
-.rc-person{min-width:0;flex:1}.rc-rank{display:none}.rc-name{font-size:.92rem;font-weight:750;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc-sub{display:none}
-.status-btn{flex:0 0 auto;height:34px;border:0;border-radius:8px;padding:5px 7px;font-weight:700;font-size:.78rem;cursor:pointer;min-width:76px;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status-p{background:#dcfce7;color:#15803d}.status-e{background:#dbeafe;color:#1d4ed8}.status-u{background:#fef3c7;color:#92400e}.rc-lock{font-size:.72rem;opacity:.65}
+.accident-group {
+  margin: 8px 0;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.accident-group summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.accident-group summary::-webkit-details-marker { display: none; }
+.accident-count {
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+.accident-body {
+  padding: 0 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.accident-rank-row {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.accident-person-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 2px 4px 2px 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.8rem;
+  color: var(--text);
+}
+.accident-person-chip:active { background: var(--primary-soft); }
 
-/* 狀態顏色 */
-.st-p { border-color:#86efac; background:#f0fdf4; } .st-p .rc-name { color:#15803d; }
-.st-e { border-color:#bfdbfe; background:#eff6ff; }
-.bg-red { background: #ef4444; } .bg-blue { background: #3b82f6; } .bg-org { background: #f59e0b; } .bg-green { background: #10b981; }
-.sep-row { font-size:.75rem;color:#64748b;margin:8px 2px 2px;display:flex;align-items:center;gap:7px;font-weight:750; }
-.sep-line { flex: 1; height: 1px; background: #e5e7eb; }
+.report-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
 
-/* 設定頁優化 */
-.setup-tabs { display: flex; background: #e5e7eb; padding: 4px; border-radius: 12px; margin-bottom: 15px; overflow-x: auto; }
-.st-tab { flex: 1; text-align: center; padding: 8px 4px; font-size: 0.9rem; color: #6b7280; border-radius: 8px; cursor: pointer; white-space: nowrap; font-weight: 600; }
-.st-tab.active { background: white; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+/* ========== 2. 點名頁 ========== */
+.roster-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg);
+  margin: -14px -14px 10px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.mini-stat-btn {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 7px 6px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.mini-stat-btn b {
+  display: block;
+  font-size: 1.08rem;
+  line-height: 1.15;
+  margin-top: 1px;
+}
+.mini-stat-btn.st-p b { color: var(--success); }
+.mini-stat-btn.st-e b { color: var(--primary); }
+.mini-stat-btn.st-u b { color: var(--warning); }
+.mini-stat-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.mini-stat-btn.st-p.active {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+.mini-stat-btn.st-u.active {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.progress-track {
+  height: 5px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--success);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.search-row {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.search-wrap .form-control {
+  padding-left: 34px;
+  padding-right: 34px;
+  min-height: 42px;
+  height: 42px;
+  font-size: 0.92rem;
+}
+.search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.search-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.search-clear.show { display: inline-flex; }
+.quick-present-btn {
+  width: auto;
+  min-height: 42px;
+  padding: 0 12px;
+  white-space: nowrap;
+  font-size: 0.84rem;
+}
+
+.chip-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.chip-scroll::-webkit-scrollbar { display: none; }
+.ft-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.ft-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.ft-btn .chip-cnt {
+  opacity: 0.72;
+  font-size: 0.74rem;
+  margin-left: 3px;
+}
+.filter-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.status-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.reset-filter-link {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 4px;
+}
+
+.roster-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sep-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 2px 2px;
+  padding: 4px 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.sep-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  cursor: pointer;
+}
+.sep-progress {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.sep-action {
+  border: 1px solid var(--success-border);
+  background: var(--success-soft);
+  color: var(--success-text);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.r-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 8px 0 0;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong);
+  user-select: none;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.r-card:active { transform: scale(0.99); }
+.r-card.st-p {
+  border-color: var(--success-border);
+  border-left-color: var(--success);
+  background: var(--success-soft);
+}
+.r-card.st-e {
+  border-color: var(--primary-border);
+  border-left-color: var(--primary);
+  background: var(--primary-soft);
+}
+.r-card.st-u {
+  border-left-color: var(--warning);
+}
+.rc-person {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 10px 4px 10px 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 54px;
+}
+.rc-person:focus-visible {
+  outline: 3px solid var(--primary-border);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.rc-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.rc-rank-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+}
+.r-card.st-p .rc-rank-badge {
+  background: rgba(5, 150, 105, 0.14);
+  color: var(--success-text);
+}
+.r-card.st-e .rc-rank-badge {
+  background: rgba(29, 78, 216, 0.14);
+  color: var(--primary-text);
+}
+.rc-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.r-card.st-p .rc-name { color: var(--success-text); }
+.rc-lock {
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+.rc-note {
+  margin-top: 3px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  min-width: 82px;
+  max-width: 108px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-btn.status-p {
+  background: var(--surface);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+.status-btn.status-e {
+  background: var(--surface);
+  color: var(--primary-text);
+  border-color: var(--primary-border);
+}
+.status-btn.status-u {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  border-color: var(--warning-border);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px 18px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+}
+.empty-state-icon { font-size: 1.8rem; margin-bottom: 6px; }
+.empty-state p { margin: 0 0 12px; font-size: 0.9rem; }
+.empty-state .btn { width: auto; min-width: 140px; }
+
+/* ========== 3. 紀錄頁 ========== */
+.his-form-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.his-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.his-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.his-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.his-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.his-item-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.his-item-unit {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.his-item-stats {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.his-item-btns {
+  display: flex;
+  gap: 6px;
+}
+.his-item-btns .btn { flex: 1; width: auto; min-width: 0; white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+.tip-box {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+}
+
+/* ========== 4. 設定頁 ========== */
+#view-setup { padding-bottom: 108px; }
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.switch-slider::before {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.switch input:checked + .switch-slider { background: var(--primary); }
+.switch input:checked + .switch-slider::before { transform: translateX(20px); }
+
+.setup-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr);
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.st-tab {
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
+}
+.st-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
 .setup-editor { display: none; }
-.setup-editor.active { display: block; animation: fadeIn 0.2s; }
-.setup-textarea { width: 100%; height: 200px; padding: 15px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 1rem; line-height: 1.6; resize: none; background: #f9fafb; font-family: monospace; }
-.tool-btn { font-size: 0.8rem; padding: 6px 12px; background: #eff6ff; color: #2563eb; border-radius: 20px; font-weight: 600; border: none; cursor: pointer; margin-bottom: 10px; float: right; }
-.form-control { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 1rem; background: white; }
-.people-manager{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;text-align:left}
-.people-tip{font-size:.82rem;color:#64748b;line-height:1.5;margin:0 0 12px}
-.people-add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
-.people-add .form-control{padding:10px}.people-manager button{border:0;border-radius:9px;cursor:pointer;font-weight:600}
-.pm-primary{background:#2563eb;color:#fff;padding:0 14px}.pm-groupbar{display:flex;gap:8px;align-items:center;margin:13px 0 7px}
-.pm-group-title{flex:1;border:0;background:transparent;font-weight:700;font-size:.95rem;padding:6px 3px;border-bottom:1px solid transparent}
-.pm-group-title:focus{outline:none;border-bottom-color:#93c5fd;background:#fff}.pm-group-actions{display:flex;gap:5px}
-.pm-small{font-size:.78rem;padding:6px 9px;background:#e2e8f0;color:#334155}.pm-danger{background:#fee2e2;color:#b91c1c}
-.pm-person{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #e5e7eb;border-radius:9px;padding:6px 7px;margin:5px 0}
-.pm-person input{flex:1;border:0;min-width:0;padding:6px;font-size:.95rem}.pm-person input:focus{outline:2px solid rgba(37,99,235,.16);border-radius:5px}
-.pm-empty{color:#94a3b8;font-size:.82rem;padding:7px 4px}.batch-box{margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px}
-.batch-box summary{cursor:pointer;color:#2563eb;font-weight:600}.batch-box p{font-size:.8rem;color:#64748b;line-height:1.5;margin:9px 0}.batch-actions{display:flex;gap:8px;margin-top:8px}.batch-actions select{flex:1;padding:9px;border:1px solid #d1d5db;border-radius:9px;background:#fff}
+.setup-editor.active { display: block; }
 
-/* 彈窗 */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 2000; display: none; backdrop-filter: blur(3px); align-items: center; justify-content: center; }
-.modal-overlay.show { display: flex; animation: fadeIn 0.2s; }
-.modal-box { background: white; width: 90%; max-width: 340px; border-radius: 20px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-.opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 15px 0; }
-.toast { position: fixed; bottom: 80px; left: 50%; transform: translate(-50%, 20px); background: #1f2937; color: white; padding: 10px 24px; border-radius: 30px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 3000; font-size: 0.95rem; font-weight: 600; width: max-content; }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.group-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 10px 0;
+  background: var(--surface);
+  overflow: visible;
+}
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px 9px 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.group-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.group-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  white-space: nowrap;
+}
+.group-chevron {
+  color: var(--text-muted);
+  font-size: 1rem;
+  width: 18px;
+  text-align: center;
+}
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 4px 6px 4px 14px;
+  border-top: 1px solid var(--border);
+}
+.person-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dup-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+  white-space: nowrap;
+}
+.empty-group {
+  padding: 8px 14px 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+.group-add {
+  width: calc(100% - 16px);
+  margin: 6px 8px 8px;
+  min-height: 36px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.new-group-btn {
+  width: 100%;
+  min-height: 42px;
+  border: 1px dashed var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
 
-/* ===== UX 強化 ===== */
-:root{
-  --primary-dark:#1d4ed8;
-  --muted:#6b7280;
-  --border:#e5e7eb;
+.menu-wrap { position: relative; flex-shrink: 0; }
+.pop-menu {
+  position: absolute;
+  right: 0;
+  top: 38px;
+  z-index: 80;
+  min-width: 132px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  box-shadow: var(--shadow-md);
+  padding: 4px;
+  display: none;
 }
-button,input,select,textarea{font-family:inherit}
-button{touch-action:manipulation}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
-.search-input:focus,.form-control:focus,.setup-textarea:focus{
-  outline:3px solid rgba(37,99,235,.14);border-color:#93c5fd;
+.pop-menu.show { display: block; }
+.pop-menu button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  padding: 9px 10px;
+  font-size: 0.84rem;
+  font-weight: 500;
 }
-.r-card{min-height:48px}
-.r-card:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
-.r-card.is-search-hidden{display:none}
-.roster-empty{
-  grid-column:1/-1;padding:28px 16px;color:#6b7280;background:#fff;border-radius:16px;
-  border:1px dashed #d1d5db
-}
-.quick-actions{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px
-}
-.progress-wrap{margin:5px 0 6px}.progress-track{height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden}
-.progress-bar{height:100%;background:#10b981;border-radius:99px;transition:width .25s}
-.mini-stats{gap:10px}
-.mini-stats span:last-child{white-space:nowrap}
-.modal-box{max-height:88vh;overflow:auto}
-.opt-grid{grid-template-columns:repeat(2,1fr)}
-.opt-grid .btn{min-height:46px}
-.danger-zone{
-  margin-top:18px;padding-top:15px;border-top:1px solid #f3f4f6
-}
-@media(max-width:380px){
-  .opt-grid{grid-template-columns:1fr}
-  .time-big{font-size:1.6rem}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
-/* 手機版系統設定 */
-#view-setup{padding-bottom:110px}.settings-card,.danger-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;margin-bottom:14px;text-align:left}.unit-card label{display:block;font-size:.86rem;font-weight:750;color:#374151;margin-bottom:8px}.unit-card .form-control{height:48px;border-radius:13px}.settings-heading h2{font-size:1rem;margin:0;color:#111827}.settings-heading p,.settings-help,.danger-card p{font-size:.8rem;line-height:1.45;color:#6b7280;margin:5px 0 14px}.setup-tabs{display:flex;flex-wrap:nowrap;background:transparent;padding:2px;gap:8px;margin:0 -2px 16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.setup-tabs::-webkit-scrollbar{display:none}.st-tab{flex:0 0 auto;white-space:nowrap;background:#eef2f7;color:#64748b;border-radius:999px;padding:0 16px;font-size:.86rem;min-height:40px;height:40px;line-height:40px;scroll-snap-align:start}.st-tab.active{background:#2563eb;color:#fff;box-shadow:none}.people-manager{background:transparent;border:0;padding:0}.people-tip{display:none}.manager-primary{width:100%;min-height:46px;background:#2563eb;color:#fff;border:0;border-radius:12px;font-weight:750;font-size:.95rem;cursor:pointer;margin-bottom:12px}.group-card{border:1px solid #e5e7eb;border-radius:14px;overflow:visible;margin:10px 0;background:#fff}.group-head{display:flex;align-items:center;gap:8px;padding:11px 12px;min-height:52px;cursor:pointer}.group-title{font-size:.94rem;font-weight:750;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.group-badge{font-size:.72rem;padding:4px 8px;border-radius:999px;background:#eff6ff;color:#2563eb;font-weight:700;white-space:nowrap}.group-chevron{color:#64748b;font-size:1.1rem}.group-menu-wrap,.person-menu-wrap{position:relative}.dots-btn{width:36px;height:36px;border:0;background:transparent;color:#64748b;font-size:1.25rem;cursor:pointer;border-radius:9px}.dots-btn:active{background:#f1f5f9}.pop-menu{position:absolute;right:0;top:38px;z-index:50;width:132px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 8px 20px rgba(15,23,42,.15);padding:4px;display:none}.pop-menu.show{display:block}.pop-menu button{width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:10px;font-size:.82rem;color:#374151;cursor:pointer}.pop-menu .menu-danger{color:#dc2626}.person-row{display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 8px 6px 14px;border-top:1px solid #f1f5f9}.person-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.93rem;color:#111827}.group-add{margin:6px 10px 10px;width:calc(100% - 20px);min-height:40px;border:0;border-radius:10px;background:#f8fafc;color:#2563eb;font-weight:700;cursor:pointer}.empty-group{padding:0 14px 14px;color:#94a3b8;font-size:.82rem}.new-group-btn{width:100%;min-height:46px;border:1px dashed #93c5fd;background:#eff6ff;color:#2563eb;border-radius:12px;font-weight:750;cursor:pointer;margin-top:4px}.batch-box{background:#f8fafc;border-radius:12px;padding:10px;margin-top:12px}.backup-card{display:grid;grid-template-columns:1fr 1fr;gap:10px}.backup-btn,.danger-outline{min-height:44px;border:1px solid #dbeafe;background:#eff6ff;color:#2563eb;border-radius:12px;font-weight:700;cursor:pointer}.danger-card{border-color:#fee2e2}.danger-card strong{color:#991b1b}.danger-card p{margin-bottom:12px}.danger-outline{width:100%;border-color:#fecaca;background:#fff;color:#dc2626}.setup-save-dock{position:fixed;z-index:900;left:50%;bottom:calc(var(--nav-height) + var(--safe-area-bottom) + 8px);transform:translateX(-50%);width:min(calc(100% - 30px),570px);background:rgba(255,255,255,.97);border:1px solid #e5e7eb;box-shadow:0 6px 20px rgba(15,23,42,.12);border-radius:14px;padding:8px;display:flex;align-items:center;gap:9px}.setup-save-dock span{flex:1;font-size:.78rem;color:#64748b;padding-left:4px}.setup-save-dock .btn{width:auto;min-width:130px;padding:11px}.setup-modal .modal-box{text-align:left}.setup-modal label{display:block;font-size:.84rem;font-weight:700;margin:12px 0 6px;color:#374151}.setup-modal select{height:46px}.setup-modal-actions{display:flex;gap:9px;margin-top:18px}.setup-modal-actions .btn{flex:1}.setup-modal-actions .btn:first-child{background:#f1f5f9;color:#475569}
+.pop-menu button:active { background: var(--surface-hover); }
+.pop-menu button.menu-danger { color: var(--danger); }
 
+.batch-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.batch-box summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.batch-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.reason-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.reason-chip {
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.backup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.danger-card {
+  border-color: var(--danger-border);
+}
+.danger-card h2 { color: var(--danger-text); }
+.danger-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.setup-save-dock {
+  position: fixed;
+  z-index: 900;
+  left: 50%;
+  bottom: calc(var(--nav-height) + var(--safe-bottom) + 10px);
+  transform: translateX(-50%);
+  width: min(calc(100% - 28px), 612px);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+.setup-save-dock.show { display: flex; }
+.setup-save-dock span {
+  flex: 1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--warning-text);
+}
+.setup-save-dock .btn {
+  width: auto;
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+/* ========== 彈窗 & Toast ========== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.show {
+  display: flex;
+  animation: fadeIn 0.16s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.modal-box {
+  width: 100%;
+  max-width: 390px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-lg);
+  text-align: left;
+}
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.modal-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+.modal-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.note-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  margin-bottom: 12px;
+}
+.preset-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.preset-chip:active {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border-color: var(--primary-border);
+}
+.opt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 8px 0 12px;
+}
+.opt-btn {
+  min-height: 42px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.opt-btn.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+.opt-btn.opt-present {
+  grid-column: span 3;
+  background: var(--success-soft);
+  border-color: var(--success-border);
+  color: var(--success-text);
+  font-weight: 700;
+}
+.opt-btn.opt-present.is-active {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+.lock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.modal-footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.report-preview-text {
+  width: 100%;
+  min-height: 220px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin-bottom: 10px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + var(--safe-bottom) + 14px);
+  transform: translate(-50%, 16px);
+  max-width: calc(100% - 28px);
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3000;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+[data-theme="dark"] .toast {
+  background: #f8fafc;
+  color: #0f172a;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.toast-undo {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+[data-theme="dark"] .toast-undo {
+  background: rgba(29, 78, 216, 0.14);
+  color: #1d4ed8;
+}
+
+.setup-modal label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin: 10px 0 5px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 390px) {
+  .stats-grid { gap: 6px; }
+  .stat-value { font-size: 1.28rem; }
+  .opt-grid { grid-template-columns: repeat(2, 1fr); }
+  .opt-btn.opt-present { grid-column: span 2; }
+  .hero-time { font-size: 1.18rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 </style>
 </head>
 <body>
 
-<!-- 1. 總覽頁 -->
-<div id="view-home" class="page-view active">
-    <div class="hero-header">
-        <div id="dash-date" style="font-size:0.9rem; opacity:0.9; margin-bottom:4px">載入中...</div>
-        <div id="dash-time" class="time-big">--:--</div>
-        <div id="dash-unit" style="margin-top:8px; font-size:0.9rem; opacity:0.8">未設定單位</div>
-    </div>
+<main>
+  <!-- 1. 總覽頁 -->
+  <section id="view-home" class="page-view active" aria-label="總覽">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="hero-meta">
+          <h1 id="dash-unit" class="hero-unit">未設定單位</h1>
+          <div id="dash-date" class="hero-date">載入中...</div>
+        </div>
+        <div class="hero-right">
+          <div id="dash-time" class="hero-time">--:--</div>
+          <button type="button" id="theme-toggle-btn" class="hero-theme-btn" onclick="toggleTheme()" aria-label="切換深色模式" title="切換深色模式">🌙</button>
+        </div>
+      </div>
+      <div class="hero-progress">
+        <div class="hero-progress-label">
+          <span>點名完成度</span>
+          <span id="dash-progress-text">0%（0 / 0）</span>
+        </div>
+        <div class="hero-progress-track">
+          <div id="dash-progress-bar" class="hero-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </header>
 
     <div class="stats-grid">
-        <div class="stat-box">
-            <div style="font-size:0.85rem; color:#6b7280; margin-bottom:5px">實到人數</div>
-            <div class="sb-val" style="color:#059669" id="d-pres">0</div>
-        </div>
-        <div class="stat-box">
-            <div style="font-size:0.85rem; color:#6b7280; margin-bottom:5px">未到人數</div>
-            <div class="sb-val" style="color:#dc2626" id="d-abs">0</div>
-        </div>
+      <button type="button" class="stat-tile" onclick="jumpToRoster('all')">
+        <div class="stat-label">應到</div>
+        <div class="stat-value" id="d-total">0</div>
+      </button>
+      <button type="button" class="stat-tile is-present" onclick="jumpToRoster('p')">
+        <div class="stat-label">實到</div>
+        <div class="stat-value" id="d-pres">0</div>
+      </button>
+      <button type="button" class="stat-tile is-excused" onclick="jumpToRoster('e')">
+        <div class="stat-label">事故</div>
+        <div class="stat-value" id="d-exc">0</div>
+      </button>
+      <button type="button" class="stat-tile is-pending" onclick="jumpToRoster('u')">
+        <div class="stat-label">未到</div>
+        <div class="stat-value" id="d-abs">0</div>
+      </button>
     </div>
 
-    <button class="btn btn-green-solid" style="margin-bottom:12px" onclick="markSmart()">⚡ 餘員全到</button>
-
-    <div class="dashboard-tabs">
-        <button class="dashboard-tab active" onclick="switchDashboardPanel('rank',this)">階級統計</button>
-        <button class="dashboard-tab" onclick="switchDashboardPanel('detail',this)">點名／事故明細</button>
+    <div class="home-quick-row">
+      <button type="button" class="btn btn-success" onclick="markSmart()">⚡ 餘員全到</button>
+      <button type="button" class="btn btn-primary-soft" onclick="switchTab('roster')">📝 進入點名</button>
     </div>
-    <div id="dash-panel-rank" class="dashboard-panel active"><div class="card-box">
-        <div class="section-title">📊 階級統計</div>
-        <table class="rank-table">
-            <thead><tr><th>階級</th><th>應到</th><th>實到</th><th>事故</th><th>未到</th></tr></thead>
-            <tbody id="rank-tbody"></tbody>
+
+    <div class="segmented" role="tablist">
+      <button type="button" class="seg-btn active" role="tab" onclick="switchDashboardPanel('rank', this)">階級統計</button>
+      <button type="button" class="seg-btn" role="tab" onclick="switchDashboardPanel('detail', this)">點名／事故明細</button>
+    </div>
+
+    <div id="dash-panel-rank" class="dash-panel active">
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>階級</th><th>應到</th><th>實到</th><th>事故</th><th>未到</th></tr>
+          </thead>
+          <tbody id="rank-tbody"></tbody>
         </table>
-    </div></div>
+      </div>
+    </div>
 
-    <div id="dash-panel-detail" class="dashboard-panel"><div class="card-box" id="detail-box">
-        <div class="section-title">📌 點名／事故明細</div>
-        <div id="detail-content" style="text-align:left; font-size:0.95rem; line-height:1.6; color:#4b5563;"></div>
-    </div></div>
+    <div id="dash-panel-detail" class="dash-panel">
+      <div class="card" id="detail-content"></div>
+    </div>
 
     <div class="report-actions">
-        <button class="btn btn-blue" onclick="copyReport(false)">📋 值星回報</button>
-        <button class="btn btn-blue" onclick="copyReport(true)">📋 營士督回報</button>
+      <button type="button" class="btn btn-primary-soft" onclick="openReportModal(false)">📋 值星回報</button>
+      <button type="button" class="btn btn-primary-soft" onclick="openReportModal(true)">📋 營士督回報</button>
     </div>
-</div>
+  </section>
 
-<!-- 2. 點名頁 -->
-<div id="view-roster" class="page-view">
-    <div class="sticky-top-bar">
-        <div class="mini-stats">
-            <div class="mini-stat present">實到<b id="r-pres">0</b></div>
-            <div class="mini-stat special">請假／勤務<b id="r-excused">0</b></div>
-            <div class="mini-stat pending">待點名<b id="r-pending">0</b></div>
-        </div>
-        
-        <div class="control-row">
-            <input type="text" id="search-input" class="search-input" placeholder="🔍 搜尋姓名" oninput="renderRoster()">
-            <button class="btn btn-green quick-present" onclick="markSmart()">⚡ 餘員全到</button>
-        </div>
-        <div class="progress-wrap">
-            <div class="progress-track"><div id="r-progress-bar" class="progress-bar" style="width:0%"></div></div>
-        </div>
+  <!-- 2. 點名頁 -->
+  <section id="view-roster" class="page-view" aria-label="點名">
+    <div class="roster-sticky">
+      <div class="mini-stats">
+        <button type="button" class="mini-stat-btn st-p" id="ms-p" onclick="toggleStatusFilter('p')">
+          實到<b id="r-pres">0</b>
+        </button>
+        <button type="button" class="mini-stat-btn st-e" id="ms-e" onclick="toggleStatusFilter('e')">
+          請假／勤務<b id="r-excused">0</b>
+        </button>
+        <button type="button" class="mini-stat-btn st-u" id="ms-u" onclick="toggleStatusFilter('u')">
+          待點名<b id="r-pending">0</b>
+        </button>
+      </div>
+      <div class="progress-track">
+        <div id="r-progress-bar" class="progress-bar" style="width:0%"></div>
+      </div>
 
-        <div class="filter-tabs">
-            <button class="ft-btn active" onclick="setFilter('all', this)">全部</button>
-            <button class="ft-btn" onclick="setFilter('off', this)">軍官</button>
-            <button class="ft-btn" onclick="setFilter('nco', this)">士官</button>
-            <button class="ft-btn" onclick="setFilter('sol', this)">士兵</button>
-            <button class="ft-btn" onclick="setFilter('tra', this)">訓員</button>
+      <div class="search-row">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="text" id="search-input" class="form-control" placeholder="搜尋姓名或備註..." oninput="onSearchInput()">
+          <button type="button" id="search-clear-btn" class="search-clear" onclick="clearSearch()" aria-label="清除搜尋">✕</button>
         </div>
-        <div style="font-size:.75rem; color:#6b7280; text-align:center; padding-bottom:5px">
-            點擊列內空白處切換實到；點選右側狀態按鈕可選請假或勤務。
-        </div>
+        <button type="button" class="btn btn-success-soft quick-present-btn" onclick="markSmart()">⚡ 餘員全到</button>
+      </div>
+
+      <div class="chip-scroll" id="rank-filter-bar">
+        <button type="button" class="ft-btn active" data-filter="all" onclick="setFilter('all', this)">全部<span class="chip-cnt" id="cnt-all"></span></button>
+        <button type="button" class="ft-btn" data-filter="off" onclick="setFilter('off', this)">軍官<span class="chip-cnt" id="cnt-off"></span></button>
+        <button type="button" class="ft-btn" data-filter="nco" onclick="setFilter('nco', this)">士官<span class="chip-cnt" id="cnt-nco"></span></button>
+        <button type="button" class="ft-btn" data-filter="sol" onclick="setFilter('sol', this)">士兵<span class="chip-cnt" id="cnt-sol"></span></button>
+        <button type="button" class="ft-btn" data-filter="tra" onclick="setFilter('tra', this)">訓員<span class="chip-cnt" id="cnt-tra"></span></button>
+      </div>
+
+      <div class="filter-subrow">
+        <span id="roster-hint" class="status-filter-label">點卡片切換實到・點右側按鈕選事故</span>
+        <button type="button" id="clear-filters-btn" class="reset-filter-link" style="display:none" onclick="resetRosterFilters()">清除篩選</button>
+      </div>
     </div>
 
     <div id="roster-grid" class="roster-grid"></div>
-    <div style="height:50px"></div>
-</div>
+  </section>
 
-<!-- 3. 紀錄頁 -->
-<div id="view-history" class="page-view">
-    <div class="section-title">📅 歷史紀錄</div>
-    <div class="card-box">
-        <input type="date" id="his-date" class="form-control" style="margin-bottom:10px">
-        <select id="his-period" class="form-control" style="margin-bottom:10px">
-            <option value="am">☀️ 上午</option>
-            <option value="pm">⛅ 下午</option>
-            <option value="night">🌙 夜間</option>
+  <!-- 3. 紀錄頁 -->
+  <section id="view-history" class="page-view" aria-label="歷史紀錄">
+    <div class="card">
+      <div class="section-header">
+        <h2 class="section-title">📅 儲存／讀取紀錄</h2>
+      </div>
+      <div class="his-form-row">
+        <input type="date" id="his-date" class="form-control" aria-label="紀錄日期">
+        <select id="his-period" class="form-control" aria-label="紀錄時段">
+          <option value="am">☀️ 上午</option>
+          <option value="pm">⛅ 下午</option>
+          <option value="night">🌙 夜間</option>
         </select>
-        <div style="display:flex; gap:10px">
-            <button class="btn btn-green" onclick="saveHis()">📥 存檔</button>
-            <button class="btn btn-blue" onclick="loadHis()">📤 讀取</button>
+      </div>
+      <div class="his-actions-row">
+        <button type="button" class="btn btn-success-soft" onclick="saveHis()">📥 存入此時段</button>
+        <button type="button" class="btn btn-primary-soft" onclick="loadHisBySelector()">📤 讀取此時段</button>
+      </div>
+    </div>
+
+    <div class="section-header" style="padding:0 2px">
+      <h2 class="section-title">歷史清單</h2>
+      <span id="his-count" class="section-sub">0 筆</span>
+    </div>
+    <div id="his-list" class="his-list"></div>
+
+    <div class="tip-box">
+      💡 歷史紀錄儲存在此裝置的瀏覽器中。清除瀏覽器資料或更換手機前，建議先到「設定」下載 JSON 備份檔。
+    </div>
+  </section>
+
+  <!-- 4. 設定頁 -->
+  <section id="view-setup" class="page-view" aria-label="系統設定">
+    <div class="card">
+      <label class="field-label" for="in-unit">單位名稱</label>
+      <input type="text" id="in-unit" class="form-control" placeholder="例如：步一連" oninput="setSetupDirty(true)">
+    </div>
+
+    <div class="card">
+      <div class="setting-row">
+        <div>
+          <div style="font-size:0.92rem;font-weight:700">夜間深色模式</div>
+          <div class="section-sub">晚點名時降低螢幕亮度刺眼感</div>
         </div>
+        <label class="switch" aria-label="切換夜間深色模式">
+          <input type="checkbox" id="setup-theme-switch" onchange="toggleTheme(this.checked)">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
     </div>
-    <div id="his-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-    <div class="card-box" style="font-size:.82rem;color:#6b7280;text-align:left">
-        💡 歷史紀錄儲存在本機瀏覽器。清除瀏覽器資料前，建議先到「設定」匯出備份。
+
+    <div class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">👥 人員與事故原因</h2>
+          <div class="section-sub">變更完成後請記得點選下方「儲存設定」</div>
+        </div>
+      </div>
+
+      <div class="setup-tabs">
+        <button type="button" class="st-tab active" onclick="switchSetupTab('off', this)">軍官</button>
+        <button type="button" class="st-tab" onclick="switchSetupTab('nco', this)">士官</button>
+        <button type="button" class="st-tab" onclick="switchSetupTab('sol', this)">士兵</button>
+        <button type="button" class="st-tab" onclick="switchSetupTab('tra', this)">訓員</button>
+        <button type="button" class="st-tab" onclick="switchSetupTab('rs', this)">事故原因</button>
+      </div>
+
+      <div id="edit-off" class="setup-editor active"><div id="people-off"></div></div>
+      <div id="edit-nco" class="setup-editor"><div id="people-nco"></div></div>
+      <div id="edit-sol" class="setup-editor"><div id="people-sol"></div></div>
+      <div id="edit-tra" class="setup-editor"><div id="people-tra"></div></div>
+      <div id="edit-rs" class="setup-editor">
+        <p class="section-sub" style="margin:0 0 8px">以逗號分隔事故原因，將顯示於點名狀態選單與統計表（會自動去除前後空白與重複項目）。</p>
+        <textarea id="in-rs" class="form-control" oninput="onReasonsInput()"></textarea>
+        <div id="reason-preview" class="reason-chips"></div>
+      </div>
     </div>
+
+    <div class="card">
+      <div class="section-header">
+        <h2 class="section-title">💾 備份與還原</h2>
+      </div>
+      <div class="backup-grid">
+        <button type="button" class="btn btn-primary-soft" onclick="exportBackupFile()">⬇ 下載備份檔</button>
+        <button type="button" class="btn btn-primary-soft" onclick="triggerImportFile()">⬆ 匯入備份檔</button>
+        <button type="button" class="btn btn-outline" onclick="exportBackupText()">📋 複製備份碼</button>
+        <button type="button" class="btn btn-outline" onclick="openImportTextModal()">📝 貼上備份碼</button>
+      </div>
+      <input type="file" id="import-file-input" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
+    </div>
+
+    <div class="card danger-card">
+      <div class="section-header" style="margin-bottom:4px">
+        <h2 class="section-title">⚠️ 重置今日點名狀態</h2>
+      </div>
+      <div class="section-sub">不會刪除人員名單與歷史紀錄，並支援即時撤銷。</div>
+      <div class="danger-actions">
+        <button type="button" class="btn btn-warning-soft" onclick="resetUnlockedOnly()">🔒 保留鎖定人員，重置其餘狀態</button>
+        <button type="button" class="btn btn-danger-soft" onclick="openResetConfirmModal()">🗑 全部清空重置</button>
+      </div>
+    </div>
+
+    <div id="setup-save-dock" class="setup-save-dock" role="status">
+      <span id="setup-save-hint">尚有未儲存變更</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="discardSetupChanges()">捨棄</button>
+      <button type="button" id="setup-save-btn" class="btn btn-success btn-sm" onclick="saveSetup()">✓ 儲存設定</button>
+    </div>
+  </section>
+</main>
+
+<!-- 底部導覽列 -->
+<nav class="bottom-nav" aria-label="主導覽列">
+  <div class="bottom-nav-inner">
+    <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <span class="nav-icon" aria-hidden="true">🏠</span>
+      <span>總覽</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="roster" onclick="switchTab('roster')">
+      <span class="nav-icon" aria-hidden="true">📝</span>
+      <span>點名</span>
+      <span id="nav-pending-badge" class="nav-badge"></span>
+    </button>
+    <button type="button" class="nav-item" data-tab="history" onclick="switchTab('history')">
+      <span class="nav-icon" aria-hidden="true">📅</span>
+      <span>紀錄</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="setup" onclick="switchTab('setup')">
+      <span class="nav-icon" aria-hidden="true">⚙️</span>
+      <span>設定</span>
+      <span id="nav-dirty-dot" class="nav-dot"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- 狀態選擇彈窗 -->
+<div id="modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="m-name">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h3 id="m-name" class="modal-title"></h3>
+        <div id="m-sub" class="modal-subtitle"></div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeModal()" aria-label="關閉">✕</button>
+    </div>
+
+    <label class="field-label" for="m-note">備註</label>
+    <input type="text" id="m-note" class="form-control" placeholder="例如：21收、0800返營...">
+    <div class="note-presets">
+      <button type="button" class="preset-chip" onclick="applyNotePreset('21收')">21收</button>
+      <button type="button" class="preset-chip" onclick="applyNotePreset('24收')">24收</button>
+      <button type="button" class="preset-chip" onclick="applyNotePreset('明天收')">明天收</button>
+      <button type="button" class="preset-chip" onclick="applyNotePreset('0800')">0800</button>
+      <button type="button" class="preset-chip" onclick="applyNotePreset('')">清除備註</button>
+    </div>
+
+    <div class="field-label">點名狀態</div>
+    <div class="opt-grid" id="m-opts"></div>
+
+    <div class="lock-row">
+      <label for="m-lock" style="cursor:pointer">🔒 鎖定此員狀態（不被餘員全到／保留重置覆蓋）</label>
+      <input type="checkbox" id="m-lock" style="width:18px;height:18px;accent-color:var(--primary)">
+    </div>
+
+    <div class="modal-footer-grid">
+      <button type="button" class="btn btn-outline" onclick="setSt(null)">清除狀態</button>
+      <button type="button" class="btn btn-primary" onclick="saveCurrentNoteAndLock()">儲存備註／鎖定</button>
+    </div>
+  </div>
 </div>
 
-<!-- 4. 設定頁 -->
-<div id="view-setup" class="page-view">
-    <div class="section-title">⚙️ 系統設定</div>
-    <section class="settings-card unit-card">
-        <label>單位名稱</label>
-        <input type="text" id="in-unit" class="form-control" placeholder="例如：步一連" oninput="setSetupDirty(true)">
-    </section>
-    <section class="settings-card people-settings">
-        <div class="settings-heading"><div><h2>人員管理</h2><p>選擇類別後管理名單與分組</p></div></div>
-        <div class="setup-tabs">
-            <button class="st-tab active" onclick="switchSetupTab('off', this)">軍官</button>
-            <button class="st-tab" onclick="switchSetupTab('nco', this)">士官</button>
-            <button class="st-tab" onclick="switchSetupTab('sol', this)">士兵</button>
-            <button class="st-tab" onclick="switchSetupTab('tra', this)">訓員</button>
-            <button class="st-tab" onclick="switchSetupTab('rs', this)">事故原因</button>
-        </div>
-        <div id="edit-off" class="setup-editor active"><div id="people-off"></div></div>
-        <div id="edit-nco" class="setup-editor"><div id="people-nco"></div></div>
-        <div id="edit-sol" class="setup-editor"><div id="people-sol"></div></div>
-        <div id="edit-tra" class="setup-editor"><div id="people-tra"></div></div>
-        <div id="edit-rs" class="setup-editor"><p class="settings-help">以逗號分隔事故原因，會顯示於點名時的狀態選單。</p><textarea id="in-rs" class="setup-textarea" style="height:120px" oninput="setSetupDirty(true)"></textarea></div>
-    </section>
-    <section class="settings-card backup-card">
-        <button class="backup-btn" onclick="exportData()">⬇ 匯出備份</button><button class="backup-btn" onclick="importData()">⬆ 還原備份</button>
-    </section>
-    <section class="danger-card"><div><strong>⚠️ 危險操作</strong><p>將清除今天的點名狀態，不會刪除人員名單。</p></div><button class="danger-outline" onclick="resetAll()">重置今日點名狀態</button></section>
-    <div class="setup-save-dock"><span id="setup-save-hint">✓ 已儲存</span><button id="setup-save-btn" class="btn btn-green-solid" onclick="saveSetup()">✓ 儲存設定</button></div>
-    <!--
-    <div class="card-box">
-        <div style="margin-bottom:15px; text-align:left">
-            <label style="display:block;margin-bottom:6px;font-weight:600">單位名稱</label>
-            <input type="text" id="in-unit" class="form-control" placeholder="例如：步一連">
-        </div>
-
-        <div class="setup-tabs">
-            <div class="st-tab active" onclick="switchSetupTab('off', this)">軍官</div>
-            <div class="st-tab" onclick="switchSetupTab('nco', this)">士官</div>
-            <div class="st-tab" onclick="switchSetupTab('sol', this)">士兵</div>
-            <div class="st-tab" onclick="switchSetupTab('tra', this)">訓員</div>
-            <div class="st-tab" onclick="switchSetupTab('rs', this)">事故原因</div>
-        </div>
-
-        <div id="edit-off" class="setup-editor active"><div id="people-off"></div></div>
-        <div id="edit-nco" class="setup-editor"><div id="people-nco"></div></div>
-        <div id="edit-sol" class="setup-editor"><div id="people-sol"></div></div>
-        <div id="edit-tra" class="setup-editor"><div id="people-tra"></div></div>
-        <div id="edit-rs" class="setup-editor">
-            <textarea id="in-rs" class="setup-textarea" style="height:120px"></textarea>
-        </div>
-
-        <div style="margin-top:20px"><button class="btn btn-green" onclick="saveSetup()">✅ 儲存設定</button></div>
-        <div style="margin-top:20px; border-top:1px solid #eee; padding-top:15px; display:flex; justify-content:center; gap:20px">
-            <button style="background:none;border:none;color:#6b7280;text-decoration:underline" onclick="exportData()">匯出備份</button>
-            <button style="background:none;border:none;color:#6b7280;text-decoration:underline" onclick="importData()">還原備份</button>
-        </div>
-        <div class="danger-zone">
-            <button class="btn btn-red" onclick="resetAll()">🔄 重置今日點名狀態</button>
-        </div>
-    </div>-->
-</div>
-
-<div class="bottom-nav">
-    <div class="nav-item active" onclick="switchTab('home', this)"><div class="nav-icon">🏠</div><span>總覽</span></div>
-    <div class="nav-item" onclick="switchTab('roster', this)"><div class="nav-icon">📝</div><span>點名</span></div>
-    <div class="nav-item" onclick="switchTab('history', this)"><div class="nav-icon">📅</div><span>紀錄</span></div>
-    <div class="nav-item" onclick="switchTab('setup', this)"><div class="nav-icon">⚙️</div><span>設定</span></div>
-</div>
-
-<div id="modal" class="modal-overlay">
-    <div class="modal-box">
-        <h3 id="m-name" style="margin:0 0 15px 0;text-align:center;color:#111827"></h3>
-        <input type="text" id="m-note" class="form-control" placeholder="備註 (例如: 21收)..." style="margin-bottom:10px">
-        <div class="opt-grid" id="m-opts"></div>
-        <div style="display:flex; gap:10px; margin-top:15px">
-             <button class="btn btn-dark" style="flex:1" onclick="setSt(null)">清除狀態</button>
-             <button class="btn btn-red" style="flex:1" onclick="closeModal()">取消</button>
-        </div>
-        <div style="margin-top:15px; display:flex; justify-content:center; gap:8px;">
-            <input type="checkbox" id="m-lock" style="transform:scale(1.3)"> <label for="m-lock">🔒 鎖定</label>
-        </div>
+<!-- 人員／分組設定彈窗 -->
+<div id="setup-modal" class="modal-overlay setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="setup-modal-title" class="modal-title">新增人員</h3>
+      <button type="button" class="icon-btn" onclick="closeSetupModal()" aria-label="關閉">✕</button>
     </div>
-</div>
-<div id="toast" class="toast"></div>
-<div id="setup-modal" class="modal-overlay setup-modal">
-    <div class="modal-box">
-        <h3 id="setup-modal-title" style="margin:0;color:#111827">新增人員</h3>
-        <label for="setup-person-name">姓名</label><input id="setup-person-name" class="form-control" placeholder="請輸入姓名">
-        <div id="setup-person-fields"><label for="setup-person-rank">人員類別</label><select id="setup-person-rank" class="form-control"></select><label for="setup-person-group">加入分組</label><select id="setup-person-group" class="form-control"></select></div>
-        <div id="setup-group-fields" style="display:none"><label for="setup-group-name">分組名稱</label><input id="setup-group-name" class="form-control" placeholder="請輸入分組名稱"></div>
-        <div class="setup-modal-actions"><button class="btn" onclick="closeSetupModal()">取消</button><button id="setup-modal-confirm" class="btn btn-green-solid">確認新增</button></div>
+    <div id="setup-person-fields">
+      <label for="setup-person-name">姓名</label>
+      <input id="setup-person-name" class="form-control" placeholder="請輸入姓名">
+      <div id="setup-dup-warn" class="section-sub" style="color:var(--warning-text);margin-top:4px;display:none"></div>
+      <label for="setup-person-rank">人員類別</label>
+      <select id="setup-person-rank" class="form-control"></select>
+      <label for="setup-person-group">所屬分組</label>
+      <select id="setup-person-group" class="form-control"></select>
     </div>
+    <div id="setup-group-fields" style="display:none">
+      <label for="setup-group-name">分組名稱</label>
+      <input id="setup-group-name" class="form-control" placeholder="請輸入分組名稱">
+    </div>
+    <div class="modal-footer-grid" style="margin-top:16px">
+      <button type="button" class="btn btn-outline" onclick="closeSetupModal()">取消</button>
+      <button type="button" id="setup-modal-confirm" class="btn btn-success">確認</button>
+    </div>
+  </div>
+</div>
+
+<!-- 回報預覽彈窗 -->
+<div id="report-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h3 id="report-modal-title" class="modal-title">回報預覽</h3>
+        <div id="report-modal-warn" class="modal-subtitle"></div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeReportModal()" aria-label="關閉">✕</button>
+    </div>
+    <div class="segmented" style="margin-bottom:10px">
+      <button type="button" class="seg-btn" id="rep-tab-duty" onclick="switchReportFormat(false)">值星回報</button>
+      <button type="button" class="seg-btn" id="rep-tab-csm" onclick="switchReportFormat(true)">營士督回報</button>
+    </div>
+    <textarea id="report-preview-text" class="form-control report-preview-text" aria-label="回報內容預覽"></textarea>
+    <div class="modal-footer-grid">
+      <button type="button" class="btn btn-outline" id="report-share-btn" onclick="shareReport()">↗ 分享</button>
+      <button type="button" class="btn btn-primary" onclick="copyReportPreview()">📋 複製文字</button>
+    </div>
+  </div>
+</div>
+
+<!-- 貼上備份碼彈窗 -->
+<div id="import-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="import-modal-title" class="modal-title">貼上備份碼還原</h3>
+      <button type="button" class="icon-btn" onclick="closeImportModal()" aria-label="關閉">✕</button>
+    </div>
+    <p class="section-sub" style="margin:0 0 8px">貼上先前複製的備份 JSON 文字，還原後將覆蓋目前資料與歷史紀錄。</p>
+    <textarea id="import-text-area" class="form-control" style="min-height:130px;font-family:monospace;font-size:0.8rem" placeholder='{"cur":...,"his":...}'></textarea>
+    <div class="modal-footer-grid" style="margin-top:12px">
+      <button type="button" class="btn btn-outline" onclick="closeImportModal()">取消</button>
+      <button type="button" class="btn btn-primary" onclick="submitImportText()">確認還原</button>
+    </div>
+  </div>
+</div>
+
+<!-- 重置確認彈窗 -->
+<div id="reset-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="reset-modal-title" class="modal-title" style="color:var(--danger-text)">清空今日點名狀態？</h3>
+      <button type="button" class="icon-btn" onclick="closeResetModal()" aria-label="關閉">✕</button>
+    </div>
+    <p class="section-sub" style="margin:0 0 12px;line-height:1.5">此動作會清除所有人員（包含已鎖定者）的今日狀態、備註與鎖定標記。不會刪除人員名單與歷史紀錄。</p>
+    <div class="modal-footer-grid">
+      <button type="button" class="btn btn-outline" onclick="closeResetModal()">取消</button>
+      <button type="button" class="btn btn-danger-soft" onclick="confirmFullReset()">確認全部清空</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast" role="status" aria-live="polite">
+  <span id="toast-msg"></span>
+  <button type="button" id="toast-undo-btn" class="toast-undo" style="display:none" onclick="performUndo()">撤銷</button>
 </div>
 
 <script>
-const K_DATA = 'army_v3_data', K_HIS = 'army_v3_his';
-let D = { u:'', o:[], n:[], s:[], t:[], rs:'', st:{}, nt:{}, lck:{}, tm:{} };
-let curFilter='all', curUser='';
+const K_DATA = 'army_v3_data';
+const K_HIS = 'army_v3_his';
+const K_THEME = 'army_v3_theme';
+const DEFAULT_REASONS = '休假,外宿,補休,衛哨,安官,戰情,公差,受訓,支援,轉診,住院,隔離,洽公';
+const PERIOD_LABELS = { am: '☀️ 上午', pm: '⛅ 下午', night: '🌙 夜間' };
+const RANK_ORDER = ['off', 'nco', 'sol', 'tra'];
+const RANK_CONFIG = {
+  off: { key: 'o', label: '軍官', short: '官' },
+  nco: { key: 'n', label: '士官', short: '士' },
+  sol: { key: 's', label: '士兵', short: '兵' },
+  tra: { key: 't', label: '訓員', short: '訓員' }
+};
 
+let D = createEmptyData();
+let curTab = 'home';
+let curFilter = 'all';       // all | off | nco | sol | tra
+let curStatusFilter = 'all'; // all | p | e | u
+let curUser = '';
+let curReportIsCSM = false;
+let curReportSourceData = null;
+
+let rosterDrafts = { off: [], nco: [], sol: [], tra: [] };
+let setupDirty = false;
+let collapsedSetupGroups = {};
+let collapsedRosterGroups = {};
+let pendingRenameMap = {}; // oldName -> newName for migrating statuses on save
+let undoSnapshot = null;
+let toastTimer = null;
+
+function createEmptyData() {
+  return { u: '', o: [], n: [], s: [], t: [], rs: DEFAULT_REASONS, st: {}, nt: {}, lck: {}, tm: {} };
+}
+
+function normalizeData(raw) {
+  const isPlainObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  const src = isPlainObj(raw) ? raw : {};
+  return {
+    u: typeof src.u === 'string' ? src.u : '',
+    o: Array.isArray(src.o) ? src.o.map(String) : [],
+    n: Array.isArray(src.n) ? src.n.map(String) : [],
+    s: Array.isArray(src.s) ? src.s.map(String) : [],
+    t: Array.isArray(src.t) ? src.t.map(String) : [],
+    rs: typeof src.rs === 'string' && src.rs.trim() ? src.rs : DEFAULT_REASONS,
+    st: isPlainObj(src.st) ? { ...src.st } : {},
+    nt: isPlainObj(src.nt) ? { ...src.nt } : {},
+    lck: isPlainObj(src.lck) ? { ...src.lck } : {},
+    tm: isPlainObj(src.tm) ? { ...src.tm } : {}
+  };
+}
+
+function getLocalDateStr(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getDefaultPeriod(date = new Date()) {
+  const h = date.getHours();
+  if (h < 12) return 'am';
+  if (h < 18) return 'pm';
+  return 'night';
+}
+
+function isGroup(item) {
+  return typeof item === 'string' && (item.startsWith('-') || item.startsWith('#'));
+}
+function groupName(item) {
+  return item.replace(/^[-#\s]+|[-#\s]+$/g, '').trim() || '未命名分組';
+}
+function groupMarker(name) {
+  return `---${name.trim()}---`;
+}
+function cleanName(name) {
+  return String(name || '').trim().replace(/[\s,、]+/g, ' ');
+}
+function parseList(str) {
+  return str ? str.split(/[\s,，、\n]+/).map(x => x.trim()).filter(Boolean) : [];
+}
+function parseReasons(str) {
+  return [...new Set((str || '').split(/[,，、\n]+/).map(r => r.trim()).filter(Boolean))];
+}
+function getPeople(data = D) {
+  const list = [];
+  RANK_ORDER.forEach(type => {
+    const cfg = RANK_CONFIG[type];
+    (data[cfg.key] || []).forEach(name => {
+      if (!isGroup(name)) list.push({ name, type, label: cfg.label, key: cfg.key });
+    });
+  });
+  return list;
+}
+function getRankOfPerson(name, data = D) {
+  for (const type of RANK_ORDER) {
+    const cfg = RANK_CONFIG[type];
+    if ((data[cfg.key] || []).includes(name)) return cfg.label;
+  }
+  return '';
+}
+
+function computeStats(data = D) {
+  const all = getPeople(data);
+  const byRank = { o: { t: 0, p: 0, e: 0 }, n: { t: 0, p: 0, e: 0 }, s: { t: 0, p: 0, e: 0 }, t: { t: 0, p: 0, e: 0 } };
+  let total = 0, present = 0, excused = 0;
+  all.forEach(item => {
+    total++;
+    byRank[item.key].t++;
+    const st = data.st[item.name];
+    if (st === 'p') {
+      present++;
+      byRank[item.key].p++;
+    } else if (st) {
+      excused++;
+      byRank[item.key].e++;
+    }
+  });
+  const pending = total - present - excused;
+  const pct = total ? Math.round((present + excused) / total * 100) : 0;
+  return { total, present, excused, pending, pct, byRank };
+}
+
+/* ========== 初始化與主題 ========== */
 document.addEventListener('DOMContentLoaded', () => {
-    loadData(); updateTime(); setInterval(updateTime, 60000);
-    document.getElementById('his-date').valueAsDate = new Date();
-    switchTab('home', document.querySelector('.nav-item'));
+  initTheme();
+  loadData();
+  updateTime();
+  setInterval(updateTime, 15000);
+
+  const now = new Date();
+  document.getElementById('his-date').value = getLocalDateStr(now);
+  document.getElementById('his-period').value = getDefaultPeriod(now);
+
+  // 點擊空白處關閉 pop-menu
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.menu-wrap')) closeMenus();
+  });
+
+  // 關閉彈窗的 backdrop 與 Escape
+  ['modal', 'setup-modal', 'report-modal', 'import-modal', 'reset-modal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', e => {
+      if (e.target.id === id) el.classList.remove('show');
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      ['modal', 'setup-modal', 'report-modal', 'import-modal', 'reset-modal'].forEach(id => {
+        document.getElementById(id).classList.remove('show');
+      });
+    }
+  });
+
+  // 備註欄按 Enter 直接儲存
+  document.getElementById('m-note').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveCurrentNoteAndLock();
+    }
+  });
+
+  // 姓名欄重複偵測與 Enter 確認
+  document.getElementById('setup-person-name').addEventListener('input', checkDuplicateWarn);
+  document.getElementById('setup-person-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('setup-modal-confirm').click();
+    }
+  });
+  document.getElementById('setup-group-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('setup-modal-confirm').click();
+    }
+  });
+
+  // 若支援 Web Share API 才顯示分享按鈕文案差異
+  if (!navigator.share) {
+    document.getElementById('report-share-btn').textContent = '關閉';
+  }
+
+  switchTab('home');
 });
 
-function updateTime() {
-    const now = new Date(), days = ['日','一','二','三','四','五','六'];
-    document.getElementById('dash-date').innerText = `${now.getMonth()+1}/${now.getDate()} (週${days[now.getDay()]})`;
-    document.getElementById('dash-time').innerText = now.toTimeString().slice(0, 5);
+function initTheme() {
+  const saved = localStorage.getItem(K_THEME);
+  const dark = saved === 'dark';
+  applyTheme(dark);
 }
-function switchTab(id, el) {
-    document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
-    document.getElementById('view-'+id).classList.add('active');
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    if(el) el.classList.add('active');
-    if(id==='home') renderDashboard(); if(id==='roster') renderRoster(); if(id==='history') renderHisList(); if(id==='setup') fillSetup();
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('theme-toggle-btn').textContent = dark ? '☀️' : '🌙';
+  document.getElementById('setup-theme-switch').checked = dark;
+  document.getElementById('meta-theme-color').setAttribute('content', dark ? '#0f172a' : '#1d4ed8');
 }
-function switchDashboardPanel(id, el){
-    document.querySelectorAll('.dashboard-panel').forEach(panel=>panel.classList.remove('active'));
-    document.getElementById('dash-panel-'+id).classList.add('active');
-    document.querySelectorAll('.dashboard-tab').forEach(tab=>tab.classList.remove('active')); el.classList.add('active');
+function toggleTheme(forceDark) {
+  const current = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = typeof forceDark === 'boolean' ? forceDark : !current;
+  localStorage.setItem(K_THEME, next ? 'dark' : 'light');
+  applyTheme(next);
 }
-function loadData() {
-    const raw = localStorage.getItem(K_DATA);
-    if(raw) { D = JSON.parse(raw); if(!D.st) D.st={}; if(!D.nt) D.nt={}; if(!D.lck) D.lck={}; }
-    fillSetup(); renderDashboard();
-}
-function saveData() { localStorage.setItem(K_DATA, JSON.stringify(D)); }
-function parseList(str) { return str ? str.split(/[\s,、\n]+/).filter(x=>x.trim()) : []; }
 
-/* 點名邏輯 */
-function setFilter(type, el) { curFilter=type; document.querySelectorAll('.ft-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); renderRoster(); }
+function updateTime() {
+  const now = new Date();
+  const days = ['日', '一', '二', '三', '四', '五', '六'];
+  document.getElementById('dash-date').textContent =
+    `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}（週${days[now.getDay()]}）`;
+  document.getElementById('dash-time').textContent =
+    `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(K_DATA);
+    D = raw ? normalizeData(JSON.parse(raw)) : createEmptyData();
+  } catch (err) {
+    console.error('Failed to parse saved data:', err);
+    D = createEmptyData();
+    showToast('⚠️ 本機資料讀取異常，已載入預設狀態');
+  }
+  syncDraftFromData();
+  renderAll();
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(K_DATA, JSON.stringify(D));
+  } catch (err) {
+    showToast('⚠️ 儲存失敗，請確認瀏覽器空間');
+  }
+}
+
+function renderAll() {
+  renderDashboard();
+  renderRoster();
+  updateNavIndicators();
+}
+
+function updateNavIndicators() {
+  const st = computeStats(D);
+  const badge = document.getElementById('nav-pending-badge');
+  if (st.pending > 0) {
+    badge.textContent = st.pending > 99 ? '99+' : String(st.pending);
+    badge.classList.add('show');
+  } else {
+    badge.classList.remove('show');
+  }
+  document.getElementById('nav-dirty-dot').classList.toggle('show', setupDirty);
+}
+
+function switchTab(id) {
+  curTab = id;
+  document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === id));
+
+  if (id === 'home') renderDashboard();
+  if (id === 'roster') renderRoster();
+  if (id === 'history') renderHisList();
+  if (id === 'setup') {
+    // 若尚有未儲存變更，保留草稿不覆蓋
+    if (!setupDirty) syncDraftFromData();
+    renderSetupView();
+  }
+  updateNavIndicators();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function jumpToRoster(statusFilter) {
+  curStatusFilter = statusFilter || 'all';
+  curFilter = 'all';
+  document.querySelectorAll('#rank-filter-bar .ft-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  switchTab('roster');
+}
+
+function switchDashboardPanel(id, el) {
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('dash-panel-' + id).classList.add('active');
+  document.querySelectorAll('#view-home .seg-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ========== Toast & Undo ========== */
+function captureUndo() {
+  undoSnapshot = {
+    st: { ...D.st },
+    nt: { ...D.nt },
+    lck: { ...D.lck },
+    tm: { ...D.tm }
+  };
+}
+function showToast(msg, allowUndo = false) {
+  const toast = document.getElementById('toast');
+  const msgEl = document.getElementById('toast-msg');
+  const undoBtn = document.getElementById('toast-undo-btn');
+  msgEl.textContent = msg;
+  undoBtn.style.display = allowUndo && undoSnapshot ? 'inline-block' : 'none';
+  toast.classList.add('show');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (allowUndo) undoSnapshot = null;
+  }, allowUndo ? 5000 : 2200);
+}
+function performUndo() {
+  if (!undoSnapshot) return;
+  D.st = undoSnapshot.st;
+  D.nt = undoSnapshot.nt;
+  D.lck = undoSnapshot.lck;
+  D.tm = undoSnapshot.tm;
+  undoSnapshot = null;
+  saveData();
+  renderAll();
+  showToast('↩ 已復原剛才的操作');
+}
+
+/* ========== 1. 總覽頁渲染 ========== */
+function renderDashboard() {
+  const st = computeStats(D);
+  document.getElementById('dash-unit').textContent = D.u || '未設定單位';
+  document.getElementById('d-total').textContent = st.total;
+  document.getElementById('d-pres').textContent = st.present;
+  document.getElementById('d-exc').textContent = st.excused;
+  document.getElementById('d-abs').textContent = st.pending;
+
+  document.getElementById('dash-progress-text').textContent =
+    `${st.pct}%（${st.present + st.excused} / ${st.total}）`;
+  document.getElementById('dash-progress-bar').style.width = `${st.pct}%`;
+
+  // 階級統計表
+  const tbody = document.getElementById('rank-tbody');
+  tbody.innerHTML = '';
+  const fmtCell = (val, cls) => {
+    const td = document.createElement('td');
+    if (val > 0) {
+      const sp = document.createElement('span');
+      if (cls) sp.className = cls;
+      sp.textContent = String(val);
+      td.appendChild(sp);
+    } else {
+      const sp = document.createElement('span');
+      sp.className = 'zero-val';
+      sp.textContent = '－';
+      td.appendChild(sp);
+    }
+    return td;
+  };
+
+  RANK_ORDER.forEach(type => {
+    const cfg = RANK_CONFIG[type];
+    const r = st.byRank[cfg.key];
+    const tr = document.createElement('tr');
+    const nameTd = document.createElement('td');
+    nameTd.textContent = cfg.label;
+    tr.appendChild(nameTd);
+    tr.appendChild(fmtCell(r.t, ''));
+
+    const presTd = fmtCell(r.p, 'c-present');
+    const bar = document.createElement('div');
+    bar.className = 'rank-bar';
+    const fill = document.createElement('i');
+    fill.style.width = `${r.t ? Math.round(r.p / r.t * 100) : 0}%`;
+    bar.appendChild(fill);
+    presTd.appendChild(bar);
+    tr.appendChild(presTd);
+
+    tr.appendChild(fmtCell(r.e, 'c-excused'));
+    tr.appendChild(fmtCell(r.t - r.p - r.e, 'c-pending'));
+    tbody.appendChild(tr);
+  });
+
+  const totalTr = document.createElement('tr');
+  totalTr.className = 'total-row';
+  const totalName = document.createElement('td');
+  totalName.textContent = '合計';
+  totalTr.append(
+    totalName,
+    fmtCell(st.total, ''),
+    fmtCell(st.present, 'c-present'),
+    fmtCell(st.excused, 'c-excused'),
+    fmtCell(st.pending, 'c-pending')
+  );
+  tbody.appendChild(totalTr);
+
+  // 點名／事故明細
+  renderDetailPanel();
+}
+
+function renderDetailPanel() {
+  const dc = document.getElementById('detail-content');
+  dc.innerHTML = '';
+
+  const ranks = RANK_ORDER.map(type => ({
+    label: RANK_CONFIG[type].label,
+    people: (D[RANK_CONFIG[type].key] || []).filter(n => !isGroup(n))
+  }));
+
+  const observed = [...new Set(
+    ranks.flatMap(r => r.people.map(name => D.st[name]).filter(s => s && s !== 'p'))
+  )];
+  const configured = parseReasons(D.rs);
+  const accidentTypes = [...new Set([...configured, ...observed])];
+
+  const countBy = (rank, status) => {
+    if (status === '應到') return rank.people.length;
+    if (status === '實到') return rank.people.filter(n => D.st[n] === 'p').length;
+    if (status === '未到') return rank.people.filter(n => !D.st[n]).length;
+    return rank.people.filter(n => D.st[n] === status).length;
+  };
+
+  const summaryRows = ['應到', '實到', '未到', ...accidentTypes].filter(
+    status => status === '應到' || status === '實到' || ranks.some(r => countBy(r, status) > 0)
+  );
+
+  const table = document.createElement('table');
+  table.className = 'data-table';
+  table.style.marginBottom = '14px';
+  const thead = document.createElement('thead');
+  const headTr = document.createElement('tr');
+  ['狀態', ...ranks.map(r => r.label)].forEach(txt => {
+    const th = document.createElement('th');
+    th.textContent = txt;
+    headTr.appendChild(th);
+  });
+  thead.appendChild(headTr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  summaryRows.forEach(status => {
+    const tr = document.createElement('tr');
+    const tdLabel = document.createElement('td');
+    tdLabel.textContent = status;
+    tr.appendChild(tdLabel);
+    ranks.forEach(rank => {
+      const td = document.createElement('td');
+      const v = countBy(rank, status);
+      if (v > 0) {
+        td.textContent = String(v);
+        if (status === '實到') td.className = 'c-present';
+        else if (status === '未到') td.className = 'c-pending';
+      } else {
+        td.innerHTML = '<span class="zero-val">－</span>';
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  dc.appendChild(table);
+
+  const heading = document.createElement('div');
+  heading.className = 'section-title';
+  heading.style.fontSize = '0.92rem';
+  heading.style.marginBottom = '6px';
+  heading.textContent = '各事故人員明細（點姓名可修改）';
+  dc.appendChild(heading);
+
+  const activeAccidents = accidentTypes.filter(status => ranks.some(r => countBy(r, status) > 0));
+  if (!activeAccidents.length) {
+    const empty = document.createElement('div');
+    empty.className = 'section-sub';
+    empty.style.padding = '8px 0';
+    empty.textContent = '目前無事故人員';
+    dc.appendChild(empty);
+    return;
+  }
+
+  activeAccidents.forEach(status => {
+    const total = ranks.reduce((sum, r) => sum + countBy(r, status), 0);
+    const details = document.createElement('details');
+    details.className = 'accident-group';
+    details.open = true;
+
+    const summary = document.createElement('summary');
+    const sLabel = document.createElement('span');
+    sLabel.textContent = status;
+    const sCount = document.createElement('span');
+    sCount.className = 'accident-count';
+    sCount.textContent = `${total} 人`;
+    summary.append(sLabel, sCount);
+    details.appendChild(summary);
+
+    const body = document.createElement('div');
+    body.className = 'accident-body';
+    ranks.forEach(rank => {
+      const names = rank.people.filter(name => D.st[name] === status);
+      if (!names.length) return;
+      const row = document.createElement('div');
+      row.className = 'accident-rank-row';
+      const title = document.createElement('strong');
+      title.textContent = `${rank.label}（${names.length}）：`;
+      row.appendChild(title);
+      names.forEach(name => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'accident-person-chip';
+        chip.textContent = name + (D.nt[name] ? `（${D.nt[name]}）` : '') + (D.lck[name] ? ' 🔒' : '');
+        chip.onclick = () => openModal(name);
+        row.appendChild(chip);
+      });
+      body.appendChild(row);
+    });
+    details.appendChild(body);
+    dc.appendChild(details);
+  });
+}
+
+/* ========== 2. 點名頁邏輯 ========== */
+function onSearchInput() {
+  const val = document.getElementById('search-input').value;
+  document.getElementById('search-clear-btn').classList.toggle('show', val.length > 0);
+  renderRoster();
+}
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-clear-btn').classList.remove('show');
+  renderRoster();
+  document.getElementById('search-input').focus();
+}
+function setFilter(type, el) {
+  curFilter = type;
+  document.querySelectorAll('#rank-filter-bar .ft-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderRoster();
+}
+function toggleStatusFilter(stKey) {
+  curStatusFilter = curStatusFilter === stKey ? 'all' : stKey;
+  renderRoster();
+}
+function resetRosterFilters() {
+  curFilter = 'all';
+  curStatusFilter = 'all';
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-clear-btn').classList.remove('show');
+  document.querySelectorAll('#rank-filter-bar .ft-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.filter === 'all');
+  });
+  renderRoster();
+}
+
+function matchStatusFilter(name) {
+  const s = D.st[name];
+  if (curStatusFilter === 'all') return true;
+  if (curStatusFilter === 'p') return s === 'p';
+  if (curStatusFilter === 'e') return !!s && s !== 'p';
+  if (curStatusFilter === 'u') return !s;
+  return true;
+}
 
 function renderRoster() {
-    const grid = document.getElementById('roster-grid'); grid.innerHTML = '';
-    const search = document.getElementById('search-input').value.toLowerCase();
-    let lists = [];
-    if(curFilter==='all') lists=[{k:'o',label:'軍官',d:D.o},{k:'n',label:'士官',d:D.n},{k:'s',label:'士兵',d:D.s},{k:'t',label:'訓員',d:D.t}];
-    else if(curFilter==='off') lists=[{k:'o',label:'軍官',d:D.o}]; else if(curFilter==='nco') lists=[{k:'n',label:'士官',d:D.n}];
-    else if(curFilter==='sol') lists=[{k:'s',label:'士兵',d:D.s}]; else if(curFilter==='tra') lists=[{k:'t',label:'訓員',d:D.t}];
+  const st = computeStats(D);
+  document.getElementById('r-pres').textContent = st.present;
+  document.getElementById('r-excused').textContent = st.excused;
+  document.getElementById('r-pending').textContent = st.pending;
+  document.getElementById('r-progress-bar').style.width = `${st.pct}%`;
 
-    lists.forEach(group => {
-        group.d.forEach((name,index) => {
-            if(name.startsWith('-') || name.startsWith('#')) {
-                if(!search) {
-                    const sep = document.createElement('div'); sep.className='sep-row';
-                    const left=document.createElement('div'),right=document.createElement('div');left.className=right.className='sep-line';
-                    let groupCount=0;for(let i=index+1;i<group.d.length&&!group.d[i].startsWith('-')&&!group.d[i].startsWith('#');i++)groupCount++;
-                    sep.append(left,document.createTextNode(`${name.replace(/[-#]/g,'').trim()} · ${groupCount}人`),right);
-                    grid.appendChild(sep);
-                }
-                return;
-            }
-            if(search && !name.toLowerCase().includes(search)) return;
-            const st=D.st[name],card=document.createElement('div');
-            card.className='r-card '+(st==='p'?'st-p':st?'st-e':'st-u');
-            const person=document.createElement('div');person.className='rc-person';
-            const rank=document.createElement('div');rank.className='rc-rank';rank.textContent=group.label+(D.lck[name]?'　🔒 已鎖定':'');
-            const nameEl=document.createElement('div');nameEl.className='rc-name';nameEl.textContent=`${group.label}　${name}${D.lck[name]?'　🔒':''}`;person.append(rank,nameEl);
-            if(D.nt[name]){const note=document.createElement('div');note.className='rc-sub';note.textContent='📝 '+D.nt[name];person.appendChild(note);}
-            const status=document.createElement('button');status.className='status-btn '+(st==='p'?'status-p':st?'status-e':'status-u');status.textContent=st==='p'?'實到 ▾':st?`${st} ▾`:'＋ 選狀態';
-            status.onclick=e=>{e.stopPropagation();openModal(name);};card.append(person,status);card.onclick=()=>handleCardClick(name);
-            grid.appendChild(card);
-        });
+  document.getElementById('ms-p').classList.toggle('active', curStatusFilter === 'p');
+  document.getElementById('ms-e').classList.toggle('active', curStatusFilter === 'e');
+  document.getElementById('ms-u').classList.toggle('active', curStatusFilter === 'u');
+
+  // 更新階級人數標籤
+  const allCntEl = document.getElementById('cnt-all');
+  if (allCntEl) allCntEl.textContent = st.total ? ` ${st.total}` : '';
+  RANK_ORDER.forEach(type => {
+    const el = document.getElementById('cnt-' + type);
+    const cnt = st.byRank[RANK_CONFIG[type].key].t;
+    if (el) el.textContent = cnt ? ` ${cnt}` : '';
+  });
+
+  const searchRaw = document.getElementById('search-input').value.trim();
+  const search = searchRaw.toLowerCase();
+  const hasFilter = curFilter !== 'all' || curStatusFilter !== 'all' || !!search;
+  document.getElementById('clear-filters-btn').style.display = hasFilter ? 'inline-block' : 'none';
+
+  const statusTextMap = {
+    all: '點卡片切換實到・點右側按鈕選事故',
+    p: '篩選中：僅顯示實到人員',
+    e: '篩選中：僅顯示請假／勤務人員',
+    u: '篩選中：僅顯示待點名人員'
+  };
+  document.getElementById('roster-hint').textContent = statusTextMap[curStatusFilter];
+
+  const grid = document.getElementById('roster-grid');
+  grid.innerHTML = '';
+
+  if (st.total === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = '<div class="empty-state-icon">👥</div><p>尚未建立人員名單</p>';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary';
+    btn.textContent = '前往設定新增人員';
+    btn.onclick = () => switchTab('setup');
+    empty.appendChild(btn);
+    grid.appendChild(empty);
+    return;
+  }
+
+  const lists = curFilter === 'all'
+    ? RANK_ORDER.map(type => ({ type, label: RANK_CONFIG[type].label, data: D[RANK_CONFIG[type].key] || [] }))
+    : [{ type: curFilter, label: RANK_CONFIG[curFilter].label, data: D[RANK_CONFIG[curFilter].key] || [] }];
+
+  let renderedCount = 0;
+
+  lists.forEach(rankList => {
+    // 依分組切片以便計算各組進度與支援「整組全到」/「收合」
+    const sections = [];
+    let current = { title: '', key: `${rankList.type}-ungrouped`, people: [], hasMarker: false };
+    rankList.data.forEach((item, idx) => {
+      if (isGroup(item)) {
+        if (current.hasMarker || current.people.length) sections.push(current);
+        current = { title: groupName(item), key: `${rankList.type}-g-${idx}`, people: [], hasMarker: true };
+      } else {
+        current.people.push(item);
+      }
     });
-    const allPeople = [...D.o,...D.n,...D.s,...D.t].filter(n=>!n.startsWith('-')&&!n.startsWith('#'));
-    const allTotal = allPeople.length;
-    const allPres = allPeople.filter(n=>D.st[n]==='p').length;
-    const allExcused = allPeople.filter(n=>D.st[n] && D.st[n]!=='p').length;
-    const allAbsent = allTotal - allPres - allExcused;
-    const progress = allTotal ? Math.round((allPres + allExcused) / allTotal * 100) : 0;
-    document.getElementById('r-pres').innerText = allPres;
-    document.getElementById('r-excused').innerText = allExcused;
-    document.getElementById('r-pending').innerText = allAbsent;
-    document.getElementById('r-progress-bar').style.width = `${progress}%`;
+    if (current.hasMarker || current.people.length) sections.push(current);
+
+    sections.forEach(section => {
+      const visiblePeople = section.people.filter(name => {
+        if (!matchStatusFilter(name)) return false;
+        if (search) {
+          const note = (D.nt[name] || '').toLowerCase();
+          return name.toLowerCase().includes(search) || note.includes(search);
+        }
+        return true;
+      });
+      if (!visiblePeople.length) return;
+
+      const secTotal = section.people.length;
+      const secPres = section.people.filter(n => D.st[n] === 'p').length;
+      const secPending = section.people.filter(n => !D.st[n]).length;
+      const isCollapsed = !hasFilter && !!collapsedRosterGroups[section.key];
+
+      if (section.hasMarker || (curFilter === 'all' && sections.length > 0)) {
+        const sep = document.createElement('div');
+        sep.className = 'sep-row';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'sep-title';
+        titleWrap.onclick = () => {
+          collapsedRosterGroups[section.key] = !collapsedRosterGroups[section.key];
+          renderRoster();
+        };
+        const chev = document.createElement('span');
+        chev.textContent = isCollapsed ? '▸' : '▾';
+        const titleTxt = document.createElement('span');
+        titleTxt.textContent = section.title || rankList.label;
+        const prog = document.createElement('span');
+        prog.className = 'sep-progress';
+        prog.textContent = `實到 ${secPres}/${secTotal}`;
+        titleWrap.append(chev, titleTxt, prog);
+        sep.appendChild(titleWrap);
+
+        if (secPending > 0) {
+          const groupBtn = document.createElement('button');
+          groupBtn.type = 'button';
+          groupBtn.className = 'sep-action';
+          groupBtn.textContent = `整組全到 (${secPending})`;
+          groupBtn.onclick = e => {
+            e.stopPropagation();
+            markGroupPresent(section.people, section.title || rankList.label);
+          };
+          sep.appendChild(groupBtn);
+        }
+        grid.appendChild(sep);
+      }
+
+      if (isCollapsed) {
+        renderedCount += visiblePeople.length;
+        return;
+      }
+
+      visiblePeople.forEach(name => {
+        renderedCount++;
+        const status = D.st[name];
+        const card = document.createElement('div');
+        card.className = 'r-card ' + (status === 'p' ? 'st-p' : status ? 'st-e' : 'st-u');
+
+        const person = document.createElement('button');
+        person.type = 'button';
+        person.className = 'rc-person';
+        person.onclick = () => handleCardClick(name);
+
+        const main = document.createElement('div');
+        main.className = 'rc-main';
+        const rankBadge = document.createElement('span');
+        rankBadge.className = 'rc-rank-badge';
+        rankBadge.textContent = rankList.label;
+        const nameEl = document.createElement('span');
+        nameEl.className = 'rc-name';
+        nameEl.textContent = name;
+        main.append(rankBadge, nameEl);
+        if (D.lck[name]) {
+          const lockEl = document.createElement('span');
+          lockEl.className = 'rc-lock';
+          lockEl.textContent = '🔒';
+          lockEl.title = '已鎖定';
+          main.appendChild(lockEl);
+        }
+        person.appendChild(main);
+
+        if (D.nt[name]) {
+          const noteEl = document.createElement('div');
+          noteEl.className = 'rc-note';
+          noteEl.textContent = '📝 ' + D.nt[name];
+          person.appendChild(noteEl);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'status-btn ' + (status === 'p' ? 'status-p' : status ? 'status-e' : 'status-u');
+        btn.textContent = status === 'p' ? '實到 ▾' : status ? `${status} ▾` : '選狀態 ▾';
+        btn.onclick = e => {
+          e.stopPropagation();
+          openModal(name);
+        };
+
+        card.append(person, btn);
+        grid.appendChild(card);
+      });
+    });
+  });
+
+  if (renderedCount === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = '<div class="empty-state-icon">🔎</div><p>沒有符合條件的人員</p>';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary-soft';
+    btn.textContent = '清除所有篩選';
+    btn.onclick = resetRosterFilters;
+    empty.appendChild(btn);
+    grid.appendChild(empty);
+  }
 }
 
 function handleCardClick(name) {
-    if(navigator.vibrate) navigator.vibrate(10);
-    if(D.lck[name]) { openModal(name); return; }
-    if(D.st[name] === 'p') { delete D.st[name]; delete D.nt[name]; }
-    else { D.st[name]='p'; delete D.nt[name]; }
-    saveData(); renderRoster(); renderDashboard();
-}
-function markSmart() {
-    let count=0; [...D.o,...D.n,...D.s,...D.t].forEach(n=>{ if(!n.startsWith('-')&&!n.startsWith('#')&&!D.st[n]){D.st[n]='p'; count++;}});
-    if(count>0){ saveData(); renderRoster(); renderDashboard(); showToast(`⚡ 已將 ${count} 位未處理人員標記為實到`); } else showToast("目前沒有未處理人員");
-}
-
-/* 彈窗 */
-function openModal(name) {
-    curUser = name;
-    document.getElementById('m-name').innerText = name + (D.st[name] && D.st[name]!=='p' ? ` (${D.st[name]})` : '');
-    document.getElementById('m-note').value = D.nt[name] || '';
-    document.getElementById('m-lock').checked = !!D.lck[name];
-    const c = document.getElementById('m-opts'); c.innerHTML = '';
-    
-    // 補回「實到」按鈕
-    const btnP = document.createElement('button');
-    btnP.className = 'btn btn-green'; btnP.innerText = '實到'; btnP.onclick = () => setSt('p');
-    c.appendChild(btnP);
-
-    (D.rs || "").split(/[,，]/).forEach(r => {
-        if(!r.trim()) return;
-        const b = document.createElement('button');
-        b.className = 'btn'; b.style.background='#f3f4f6'; b.innerText = r;
-        b.onclick = () => setSt(r); c.appendChild(b);
-    });
-    document.getElementById('modal').classList.add('show');
-}
-function closeModal() { document.getElementById('modal').classList.remove('show'); }
-document.getElementById('modal').addEventListener('click', e => {
-    if(e.target.id === 'modal') closeModal();
-});
-document.addEventListener('keydown', e => {
-    if(e.key === 'Escape') closeModal();
-});
-function setSt(status) {
-    const note = document.getElementById('m-note').value.trim();
-    if(status === null) { delete D.st[curUser]; delete D.nt[curUser]; delete D.lck[curUser]; }
-    else { D.st[curUser]=status; if(note) D.nt[curUser]=note; else delete D.nt[curUser]; if(document.getElementById('m-lock').checked) D.lck[curUser]=true; else delete D.lck[curUser]; }
-    saveData(); closeModal(); renderRoster(); renderDashboard();
+  if (navigator.vibrate) navigator.vibrate(10);
+  if (D.lck[name]) {
+    openModal(name);
+    return;
+  }
+  if (D.st[name] === 'p') {
+    delete D.st[name];
+    delete D.nt[name];
+  } else {
+    D.st[name] = 'p';
+    delete D.nt[name];
+  }
+  saveData();
+  renderAll();
 }
 
-/* 設定與其他 */
-const rankConfig={off:{key:'o',label:'軍官'},nco:{key:'n',label:'士官'},sol:{key:'s',label:'士兵'},tra:{key:'t',label:'訓員'}};
-let rosterDrafts={off:[],nco:[],sol:[],tra:[]};
-function isGroup(item){return typeof item==='string' && (item.startsWith('-')||item.startsWith('#'));}
-function groupName(item){return item.replace(/^[-#\s]+|[-#\s]+$/g,'').trim()||'未命名分組';}
-function groupMarker(name){return `---${name.trim()}---`;}
-function cleanName(name){return name.trim().replace(/[\s,、]+/g,' ');}
-function getGroups(type){
-    const groups=[{index:-1,name:'未分組'}];
-    rosterDrafts[type].forEach((item,index)=>{if(isGroup(item))groups.push({index,name:groupName(item)});});
-    return groups;
-}
-function positionAfterGroup(type, groupIndex){
-    const list=rosterDrafts[type];
-    if(groupIndex===-1){const first=list.findIndex(isGroup);return first<0?list.length:first;}
-    let end=list.length; for(let i=groupIndex+1;i<list.length;i++){if(isGroup(list[i])){end=i;break;}} return end;
-}
-function groupForPerson(type,index){let marker=-1;for(let i=0;i<index;i++)if(isGroup(rosterDrafts[type][i]))marker=i;return marker;}
-let collapsedGroups={}, openMenu='';
-function setSetupDirty(dirty){const hint=document.getElementById('setup-save-hint'),btn=document.getElementById('setup-save-btn');if(!hint||!btn)return;hint.textContent=dirty?'尚有未儲存變更':'✓ 已儲存';hint.style.color=dirty?'#b45309':'#6b7280';btn.textContent=dirty?'✓ 儲存設定':'✓ 已儲存';}
-function closeMenus(){openMenu='';document.querySelectorAll('.pop-menu').forEach(menu=>menu.classList.remove('show'));}
-function renderPeopleManager(type){
- const host=document.getElementById('people-'+type);if(!host)return;host.innerHTML='';const box=document.createElement('div');box.className='people-manager';
- const add=document.createElement('button');add.className='manager-primary';add.textContent='＋ 新增人員';add.onclick=()=>openPersonModal(type);box.appendChild(add);
- let current={title:'未分組',marker:-1,people:[]},sections=[];rosterDrafts[type].forEach((item,index)=>{if(isGroup(item)){sections.push(current);current={title:groupName(item),marker:index,people:[]};}else current.people.push({name:item,index});});sections.push(current);
- sections.forEach(section=>{const key=type+'-'+section.marker,collapsed=!!collapsedGroups[key],card=document.createElement('div');card.className='group-card';const head=document.createElement('div');head.className='group-head';head.onclick=e=>{if(e.target.closest('button'))return;collapsedGroups[key]=!collapsed;renderPeopleManager(type);};const title=document.createElement('div');title.className='group-title';title.textContent=section.title;const badge=document.createElement('span');badge.className='group-badge';badge.textContent=section.people.length+' 人';const chevron=document.createElement('span');chevron.className='group-chevron';chevron.textContent=collapsed?'›':'⌄';head.append(title,badge,chevron);
- const wrap=document.createElement('div');wrap.className='group-menu-wrap';const dots=document.createElement('button');dots.className='dots-btn';dots.textContent='⋮';dots.onclick=()=>toggleMenu(key);const menu=makeMenu(key,[['重新命名',()=>renameGroup(type,section)],section.marker!==-1?['移除分組',()=>removeGroup(type,section),'menu-danger']:null].filter(Boolean));wrap.append(dots,menu);head.appendChild(wrap);card.appendChild(head);
- if(!collapsed){if(!section.people.length){const empty=document.createElement('div');empty.className='empty-group';empty.textContent='尚無人員';card.appendChild(empty);}section.people.forEach(person=>{const row=document.createElement('div');row.className='person-row';const label=document.createElement('div');label.className='person-name';label.textContent=person.name;const mw=document.createElement('div');mw.className='person-menu-wrap';const pd=document.createElement('button');pd.className='dots-btn';pd.textContent='⋮';pd.onclick=()=>toggleMenu(type+'-person-'+person.index);mw.append(pd,makeMenu(type+'-person-'+person.index,[['編輯',()=>openPersonModal(type,person.index)],['移動分組',()=>openMoveModal(type,person.index)],['刪除',()=>deletePerson(type,person),'menu-danger']]));row.append(label,mw);card.appendChild(row);});const ga=document.createElement('button');ga.className='group-add';ga.textContent='＋ 新增人員';ga.onclick=()=>openPersonModal(type,null,section.marker);card.appendChild(ga);}box.appendChild(card);});
- const group=document.createElement('button');group.className='new-group-btn';group.textContent='＋ 建立新分組';group.onclick=()=>openGroupModal(type);box.appendChild(group);
- const batch=document.createElement('details');batch.className='batch-box';const summary=document.createElement('summary');summary.textContent='批次貼上多位姓名';batch.appendChild(summary);const area=document.createElement('textarea');area.id='batch-'+type;area.className='setup-textarea';area.style.height='88px';area.placeholder='每行一位姓名，或以空白、逗號分隔';batch.appendChild(area);const actions=document.createElement('div');actions.className='batch-actions';const select=document.createElement('select');select.id='batch-group-'+type;getGroups(type).forEach(g=>select.appendChild(new Option('加入：'+g.name,g.index)));const paste=document.createElement('button');paste.className='pm-primary';paste.textContent='加入名單';paste.onclick=()=>batchAdd(type);actions.append(select,paste);batch.appendChild(actions);box.appendChild(batch);host.appendChild(box);
-}
-function makeMenu(key,items){const menu=document.createElement('div');menu.className='pop-menu';menu.dataset.key=key;items.forEach(([text,fn,cls])=>{const b=document.createElement('button');b.textContent=text;if(cls)b.className=cls;b.onclick=()=>{closeMenus();fn();};menu.appendChild(b);});return menu;}
-function toggleMenu(key){const menu=document.querySelector(`.pop-menu[data-key="${key}"]`);if(!menu)return;const show=!menu.classList.contains('show');closeMenus();if(show)menu.classList.add('show');}
-function openPersonModal(type,index=null,group=-1){if(index!==null)group=groupForPerson(type,index);const m=document.getElementById('setup-modal'),name=document.getElementById('setup-person-name'),rank=document.getElementById('setup-person-rank'),gs=document.getElementById('setup-person-group');document.getElementById('setup-modal-title').textContent=index===null?'新增人員':'編輯人員';document.getElementById('setup-person-fields').style.display='block';document.getElementById('setup-group-fields').style.display='none';name.value=index===null?'':rosterDrafts[type][index];rank.innerHTML='';Object.entries(rankConfig).forEach(([id,c])=>{const o=new Option(c.label,id);o.selected=id===type;rank.appendChild(o);});const fill=()=>{gs.innerHTML='';getGroups(rank.value).forEach(g=>gs.appendChild(new Option(g.name,g.index)));if(rank.value===type)gs.value=String(group);};rank.onchange=fill;fill();document.getElementById('setup-modal-confirm').textContent=index===null?'確認新增':'儲存變更';document.getElementById('setup-modal-confirm').onclick=()=>{const value=cleanName(name.value);if(!value){name.focus();return;}const target=rank.value;let targetGroup=Number(gs.value);if(index!==null){rosterDrafts[type].splice(index,1);if(target===type&&targetGroup>index)targetGroup--;}rosterDrafts[target].splice(positionAfterGroup(target,targetGroup),0,value);setSetupDirty(true);closeSetupModal();Object.keys(rankConfig).forEach(renderPeopleManager);};m.classList.add('show');setTimeout(()=>name.focus(),50);}
-function openMoveModal(type,index){openPersonModal(type,index);document.getElementById('setup-modal-title').textContent='移動分組';}
-function openGroupModal(type){const m=document.getElementById('setup-modal'),name=document.getElementById('setup-group-name');document.getElementById('setup-modal-title').textContent='建立新分組';document.getElementById('setup-person-fields').style.display='none';document.getElementById('setup-group-fields').style.display='block';name.value='';document.getElementById('setup-modal-confirm').textContent='建立';document.getElementById('setup-modal-confirm').onclick=()=>{const value=name.value.trim();if(!value){name.focus();return;}rosterDrafts[type].push(groupMarker(value));setSetupDirty(true);closeSetupModal();renderPeopleManager(type);};m.classList.add('show');setTimeout(()=>name.focus(),50);}
-function closeSetupModal(){document.getElementById('setup-modal').classList.remove('show');}
-document.getElementById('setup-modal').addEventListener('click',event=>{if(event.target.id==='setup-modal')closeSetupModal();});
-function renameGroup(type,section){if(section.marker===-1)return;const value=prompt('分組名稱',section.title);if(!value||!value.trim())return;rosterDrafts[type][section.marker]=groupMarker(value);setSetupDirty(true);renderPeopleManager(type);}
-function removeGroup(type,section){if(confirm(`移除「${section.title}」分組標題？人員會保留。`)){rosterDrafts[type].splice(section.marker,1);setSetupDirty(true);renderPeopleManager(type);}}
-function deletePerson(type,person){if(confirm(`確定刪除「${person.name}」嗎？`)){rosterDrafts[type].splice(person.index,1);setSetupDirty(true);renderPeopleManager(type);}}
-function batchAdd(type){const area=document.getElementById('batch-'+type),names=parseList(area.value).map(cleanName).filter(Boolean);if(!names.length){area.focus();return;}const group=Number(document.getElementById('batch-group-'+type).value);rosterDrafts[type].splice(positionAfterGroup(type,group),0,...names);setSetupDirty(true);renderPeopleManager(type);showToast(`已加入 ${names.length} 位人員`);}
-function fillSetup() {
-    document.getElementById('in-unit').value = D.u || '';
-    rosterDrafts={off:[...(D.o||[])],nco:[...(D.n||[])],sol:[...(D.s||[])],tra:[...(D.t||[])]};
-    Object.keys(rankConfig).forEach(renderPeopleManager);
-    document.getElementById('in-rs').value = D.rs || "休假,外宿,補休,衛哨,安官,戰情,公差,受訓,支援,轉診,住院,隔離,洽公";
-    document.getElementById('dash-unit').innerText = D.u || '未設定單位';
-    setSetupDirty(false);
-}
-function saveSetup() {
-    D.u = document.getElementById('in-unit').value.trim();
-    D.o = rosterDrafts.off.filter(x=>isGroup(x)||cleanName(x)).map(x=>isGroup(x)?x:cleanName(x)); D.n = rosterDrafts.nco.filter(x=>isGroup(x)||cleanName(x)).map(x=>isGroup(x)?x:cleanName(x));
-    D.s = rosterDrafts.sol.filter(x=>isGroup(x)||cleanName(x)).map(x=>isGroup(x)?x:cleanName(x)); D.t = rosterDrafts.tra.filter(x=>isGroup(x)||cleanName(x)).map(x=>isGroup(x)?x:cleanName(x));
-    D.rs = document.getElementById('in-rs').value.trim();
-    saveData(); showToast("✅ 設定已儲存"); renderDashboard(); fillSetup(); setSetupDirty(false);
-}
-function switchSetupTab(targetId, el) {
-    document.querySelectorAll('.setup-editor').forEach(e => e.classList.remove('active'));
-    document.getElementById('edit-'+targetId).classList.add('active');
-    document.querySelectorAll('.st-tab').forEach(t => t.classList.remove('active')); el.classList.add('active');
-}
-
-function renderDashboard() {
-    let stats = {t:0,p:0,e:0}, all=[...D.o,...D.n,...D.s,...D.t].filter(n=>!n.startsWith('-')&&!n.startsWith('#'));
-    all.forEach(n=>{ stats.t++; const s=D.st[n]; if(s==='p') stats.p++; else if(s) stats.e++; });
-    const abs = stats.t - stats.p - stats.e;
-    document.getElementById('d-pres').innerText = stats.p; document.getElementById('d-abs').innerText = abs;
-    
-    const mkRow=(n,arr)=>{
-        const v=arr.filter(x=>!x.startsWith('-')&&!x.startsWith('#')), t=v.length; let p=0,e=0;
-        v.forEach(x=>{if(D.st[x]==='p')p++;else if(D.st[x])e++;});
-        const value=(number,color)=>number?`<span style="color:${color}">${number}</span>`:'<span class="zero">－</span>';
-        return `<tr><td>${n}</td><td>${value(t,'#334155')}</td><td>${value(p,'#059669')}<div class="rank-progress"><i style="width:${t?Math.round(p/t*100):0}%"></i></div></td><td>${value(e,'#2563eb')}</td><td>${value(t-p-e,'#ea580c')}</td></tr>`;
-    };
-    document.getElementById('rank-tbody').innerHTML = mkRow('軍官',D.o)+mkRow('士官',D.n)+mkRow('士兵',D.s)+mkRow('訓員',D.t);
-    
-    const db=document.getElementById('detail-box'), dc=document.getElementById('detail-content');
-    db.style.display='block';
-    const escapeHtml=value=>String(value).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#039;'}[c]));
-    const ranks=[['軍官',D.o],['士官',D.n],['士兵',D.s],['訓員',D.t]].map(([label,list])=>({label,people:list.filter(n=>!n.startsWith('-')&&!n.startsWith('#'))}));
-    const observed=[...new Set(ranks.flatMap(rank=>rank.people.map(name=>D.st[name]).filter(status=>status&&status!=='p')))];
-    const configured=(D.rs||'').split(/[,，]/).map(status=>status.trim()).filter(Boolean);
-    const accidentTypes=[...new Set([...configured,...observed])];
-    const countBy=(rank,status)=>status==='應到'?rank.people.length:rank.people.filter(name=>status==='實到'?D.st[name]==='p':D.st[name]===status).length;
-    const summaryRows=['應到','實到',...accidentTypes].filter(status=>ranks.some(rank=>countBy(rank,status)>0));
-    let h='<div style="margin-bottom:16px"><table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:.75rem"><thead><tr style="color:#64748b"><th style="width:24%;text-align:left;padding:6px 2px">狀態</th>'+ranks.map(rank=>`<th style="text-align:center;padding:6px 1px">${rank.label}</th>`).join('')+'</tr></thead><tbody>';
-    summaryRows.forEach((status,index)=>{
-        const isAttendance=index<2;
-        h+=`<tr style="border-top:1px solid #e5e7eb;background:${isAttendance?'#f8fafc':'white'}"><td style="padding:7px 2px;font-weight:700;white-space:nowrap">${escapeHtml(status)}</td>`;
-        h+=ranks.map(rank=>`<td style="padding:7px 1px;text-align:center"><strong>${countBy(rank,status)}</strong></td>`).join('');
-        h+='</tr>';
-    });
-    h+='</tbody></table></div><div style="font-weight:800;color:#374151;margin:0 0 7px">各事故的級職姓名</div>';
-    const activeAccidents=accidentTypes.filter(status=>ranks.some(rank=>countBy(rank,status)>0));
-    if(!activeAccidents.length) h+='<div style="color:#9ca3af;padding:8px 0">目前無事故人員</div>';
-    activeAccidents.forEach(status=>{
-        const total=ranks.reduce((sum,rank)=>sum+countBy(rank,status),0);
-        h+=`<details style="margin:8px 0;background:#eff6ff;border-radius:9px;border-left:4px solid #3b82f6"><summary style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;cursor:pointer;font-weight:700;list-style:none"><span>${escapeHtml(status)}</span><span style="color:#2563eb">${total} 人　⌄</span></summary><div style="padding:0 10px 10px">`;
-        ranks.forEach(rank=>{
-            const names=rank.people.filter(name=>D.st[name]===status); if(!names.length)return;
-            h+=`<div style="margin-top:4px"><strong>${rank.label}（${names.length}）</strong>：${names.map(name=>escapeHtml(name)+(D.nt[name]?`（${escapeHtml(D.nt[name])}）`:'')).join('、')}</div>`;
-        });
-        h+='</div></details>';
-    });
-    dc.innerHTML=h;
-}
-
-function copyReport(isCSM) {
-    const all = [...D.o,...D.n,...D.s,...D.t].filter(n=>!n.startsWith('-')&&!n.startsWith('#'));
-    let t=0,p=0,e=0,details={};
-    all.forEach(n=>{ t++; const s=D.st[n]; if(s==='p')p++; else if(s){ e++; if(!details[s])details[s]=[]; details[s].push(n); } });
-    if(t-p-e>0 && !confirm(`還有 ${t-p-e} 人未到，確定產出？`)) return;
-    
-    const now=new Date(), time=`${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}`;
-    let txt = "";
-    if(isCSM) {
-        txt = `營士督好\n\n${D.u}回報（${now.getMonth()+1}/${now.getDate()}）\n應到：${t}員\n實到：${p}員\n事故：${e}員\n`;
-        let r21=[],r24=[],others=[];
-        for(let[k,l]of Object.entries(details)) l.forEach(n=>{ const nt=(D.nt[n]||"").toLowerCase(); if(nt.includes('21'))r21.push(n); else if(nt.includes('24'))r24.push(n); else others.push({n,r:k}); });
-        if(r21.length) txt+=`21收假：${r21.length}員 (${r21.join('、')})\n`;
-        if(r24.length) txt+=`24收假：${r24.length}員 (${r24.join('、')})\n`;
-        let om={}; others.forEach(x=>{if(!om[x.r])om[x.r]=[]; om[x.r].push(x.n)});
-        for(let[k,l]of Object.entries(om)) txt+=`${k}：${l.map(x=>x+(D.nt[x]?`(${D.nt[x]})`:'')).join('、')}\n`;
-        if(e===0) txt+="無事故人員\n";
-    } else {
-        const rankGroups = [
-            { key: 'o', label: '官', names: D.o || [] },
-            { key: 'n', label: '士', names: D.n || [] },
-            { key: 's', label: '兵', names: D.s || [] },
-            { key: 't', label: '訓員', names: D.t || [] }
-        ];
-
-        const peopleOf = arr => arr.filter(n => !n.startsWith('-') && !n.startsWith('#'));
-        const getCounts = status => {
-            const counts = { o: 0, n: 0, s: 0, t: 0 };
-            rankGroups.forEach(r => {
-                counts[r.key] = peopleOf(r.names).filter(n =>
-                    status === 'p' ? D.st[n] === 'p' : D.st[n] === status
-                ).length;
-            });
-            return counts;
-        };
-        const formatCounts = counts => `${counts.o}官${counts.n}士${counts.s}兵${counts.t}訓員`;
-
-        const accidentStatuses = [];
-        const configuredStatuses = (D.rs || '').split(/[,，]/).map(x => x.trim()).filter(Boolean);
-        configuredStatuses.forEach(status => {
-            if (details[status] && details[status].length) accidentStatuses.push(status);
-        });
-        Object.keys(details).forEach(status => {
-            if (!accidentStatuses.includes(status) && details[status].length) accidentStatuses.push(status);
-        });
-
-        txt = `${D.u || '未設定單位'}\n`;
-        txt += `應到：${formatCounts({
-            o: peopleOf(D.o || []).length,
-            n: peopleOf(D.n || []).length,
-            s: peopleOf(D.s || []).length,
-            t: peopleOf(D.t || []).length
-        })}\n`;
-        txt += `實到：${formatCounts(getCounts('p'))}\n`;
-
-        // 事故總計
-        const accidentCounts = { o: 0, n: 0, s: 0, t: 0 };
-        rankGroups.forEach(r => {
-            accidentCounts[r.key] = peopleOf(r.names).filter(n => D.st[n] && D.st[n] !== 'p').length;
-        });
-        txt += `事故：${formatCounts(accidentCounts)}\n`;
-
-        if (accidentStatuses.length) {
-            accidentStatuses.forEach(status => {
-                const names = details[status] || [];
-                const counts = getCounts(status);
-                const parts = [];
-                if (counts.o) parts.push(`${counts.o}官`);
-                if (counts.n) parts.push(`${counts.n}士`);
-                if (counts.s) parts.push(`${counts.s}兵`);
-                if (counts.t) parts.push(`${counts.t}訓員`);
-
-                // 每項事故只列第一位人員，其餘以「等X員」表示
-                // 優先找軍官，再找士官、士兵、訓員
-                const rankOrder = [D.o || [], D.n || [], D.s || [], D.t || []];
-                let firstName = '';
-                for (const rankList of rankOrder) {
-                    firstName = names.find(name => rankList.includes(name));
-                    if (firstName) break;
-                }
-
-                const firstDisplay = firstName
-                    ? ((D.nt[firstName] || '').trim() ? `${D.nt[firstName]}${firstName}` : firstName)
-                    : '';
-
-                txt += `${status}：${parts.join('')}（${firstDisplay}等${names.length}員）\n`;
-            });
-        } else {
-            txt += `無事故人員\n`;
-        }
+function markGroupPresent(people, label) {
+  captureUndo();
+  let count = 0;
+  people.forEach(n => {
+    if (!D.st[n]) {
+      D.st[n] = 'p';
+      count++;
     }
-    const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast("📋 複製成功");
+  });
+  if (count > 0) {
+    saveData();
+    renderAll();
+    showToast(`✓ 「${label}」已標記 ${count} 位實到`, true);
+  } else {
+    undoSnapshot = null;
+    showToast('此分組已無待點名人員');
+  }
 }
 
-function resetAll(){
-    if(!confirm('確定要重置今日所有點名狀態嗎？此動作無法復原。')) return;
-    if(prompt('為避免誤觸，請輸入「重置」以確認。')!=='重置') { showToast('已取消重置'); return; }
-    D.st={};D.nt={};D.lck={};D.tm={};saveData();renderDashboard();renderRoster();showToast('🔄 已重置');
+function markSmart() {
+  captureUndo();
+  let count = 0;
+  getPeople(D).forEach(({ name }) => {
+    if (!D.st[name]) {
+      D.st[name] = 'p';
+      count++;
+    }
+  });
+  if (count > 0) {
+    saveData();
+    renderAll();
+    showToast(`⚡ 已將 ${count} 位待點名標記為實到`, true);
+  } else {
+    undoSnapshot = null;
+    showToast('目前沒有待點名人員');
+  }
 }
-function showToast(m){const t=document.getElementById('toast');t.innerText=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
-function getHis(){return JSON.parse(localStorage.getItem(K_HIS)||'{}')}
-function saveHis(){const d=document.getElementById('his-date').value,p=document.getElementById('his-period').value;if(!d)return alert("選日期");const h=getHis();h[`${d}_${p}`]=JSON.parse(JSON.stringify(D));localStorage.setItem(K_HIS,JSON.stringify(h));showToast("✅ 已存檔");renderHisList();}
-function loadHis(){const k=`${document.getElementById('his-date').value}_${document.getElementById('his-period').value}`,h=getHis();if(h[k]&&confirm("讀取舊紀錄?")){D=h[k];saveData();fillSetup();renderDashboard();renderHisList();showToast("✅ 讀取成功");switchTab('home', document.querySelectorAll('.nav-item')[0]);}else alert("無紀錄");}
-function renderHisList(){const c=document.getElementById('his-list');c.innerHTML='';Object.keys(getHis()).sort().reverse().forEach(k=>{const d=document.createElement('div');d.style.cssText="display:flex;justify-content:space-between;padding:12px;background:white;border-radius:10px;border:1px solid #eee;";d.innerHTML=`<span>${k}</span><span style="color:red;cursor:pointer" onclick="delHis('${k}')">刪除</span>`;c.appendChild(d);});}
-function delHis(k){if(confirm("刪除?")){const h=getHis();delete h[k];localStorage.setItem(K_HIS,JSON.stringify(h));renderHisList();}}
-function exportData(){navigator.clipboard.writeText(JSON.stringify({cur:D,his:getHis()})).then(()=>showToast("已複製備份"),()=>alert("複製失敗"));}
-function importData(){
-    const s=prompt("貼上備份碼");
-    if(!s) return;
-    try{
-        const d=JSON.parse(s);
-        if(!d || !d.cur || typeof d.cur!=='object' || !Array.isArray(d.cur.o) || !Array.isArray(d.cur.n) || !Array.isArray(d.cur.s) || !Array.isArray(d.cur.t)){
-            throw new Error('格式不正確');
+
+/* ========== 狀態選擇彈窗 ========== */
+function openModal(name) {
+  curUser = name;
+  const st = D.st[name];
+  const rankLabel = getRankOfPerson(name);
+  document.getElementById('m-name').textContent = name;
+  document.getElementById('m-sub').textContent =
+    `${rankLabel || '人員'} · 目前狀態：${st === 'p' ? '實到' : st || '待點名'}`;
+  document.getElementById('m-note').value = D.nt[name] || '';
+  document.getElementById('m-lock').checked = !!D.lck[name];
+
+  const c = document.getElementById('m-opts');
+  c.innerHTML = '';
+
+  const btnP = document.createElement('button');
+  btnP.type = 'button';
+  btnP.className = 'opt-btn opt-present' + (st === 'p' ? ' is-active' : '');
+  btnP.textContent = '✓ 實到';
+  btnP.onclick = () => setSt('p');
+  c.appendChild(btnP);
+
+  const reasons = parseReasons(D.rs);
+  if (st && st !== 'p' && !reasons.includes(st)) reasons.unshift(st);
+
+  reasons.forEach(r => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt-btn' + (st === r ? ' is-active' : '');
+    b.textContent = r;
+    b.onclick = () => setSt(r);
+    c.appendChild(b);
+  });
+
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+function applyNotePreset(val) {
+  const input = document.getElementById('m-note');
+  input.value = val;
+  input.focus();
+}
+function setSt(status) {
+  captureUndo();
+  const note = document.getElementById('m-note').value.trim();
+  const locked = document.getElementById('m-lock').checked;
+
+  if (status === null) {
+    delete D.st[curUser];
+    delete D.nt[curUser];
+    delete D.lck[curUser];
+    saveData();
+    closeModal();
+    renderAll();
+    showToast(`已清除「${curUser}」狀態`, true);
+    return;
+  }
+
+  D.st[curUser] = status;
+  if (note) D.nt[curUser] = note;
+  else delete D.nt[curUser];
+  if (locked) D.lck[curUser] = true;
+  else delete D.lck[curUser];
+
+  undoSnapshot = null;
+  saveData();
+  closeModal();
+  renderAll();
+}
+function saveCurrentNoteAndLock() {
+  const note = document.getElementById('m-note').value.trim();
+  const locked = document.getElementById('m-lock').checked;
+  if (note) D.nt[curUser] = note;
+  else delete D.nt[curUser];
+  if (locked) D.lck[curUser] = true;
+  else delete D.lck[curUser];
+  saveData();
+  closeModal();
+  renderAll();
+  showToast(`已更新「${curUser}」備註／鎖定`);
+}
+
+/* ========== 回報產出與預覽 ========== */
+function buildReportText(isCSM, data = D) {
+  const all = getPeople(data);
+  let t = 0, p = 0, e = 0;
+  const details = {};
+  all.forEach(({ name }) => {
+    t++;
+    const s = data.st[name];
+    if (s === 'p') p++;
+    else if (s) {
+      e++;
+      if (!details[s]) details[s] = [];
+      details[s].push(name);
+    }
+  });
+
+  const now = new Date();
+  const unitName = data.u || '未設定單位';
+
+  if (isCSM) {
+    let txt = `營士督好\n\n${unitName}回報（${now.getMonth() + 1}/${now.getDate()}）\n`;
+    txt += `應到：${t}員\n實到：${p}員\n事故：${e}員\n`;
+    const r21 = [], r24 = [], others = [];
+    Object.entries(details).forEach(([reason, list]) => {
+      list.forEach(n => {
+        const nt = (data.nt[n] || '').toLowerCase();
+        if (nt.includes('21')) r21.push(n);
+        else if (nt.includes('24')) r24.push(n);
+        else others.push({ n, r: reason });
+      });
+    });
+    if (r21.length) txt += `21收假：${r21.length}員 (${r21.join('、')})\n`;
+    if (r24.length) txt += `24收假：${r24.length}員 (${r24.join('、')})\n`;
+    const om = {};
+    others.forEach(x => {
+      if (!om[x.r]) om[x.r] = [];
+      om[x.r].push(x.n);
+    });
+    Object.entries(om).forEach(([reason, list]) => {
+      txt += `${reason}：${list.map(x => x + (data.nt[x] ? `(${data.nt[x]})` : '')).join('、')}\n`;
+    });
+    if (e === 0) txt += '無事故人員\n';
+    return { txt: txt.trim(), pending: t - p - e };
+  }
+
+  const rankGroups = RANK_ORDER.map(type => ({
+    key: RANK_CONFIG[type].key,
+    label: RANK_CONFIG[type].short,
+    names: (data[RANK_CONFIG[type].key] || []).filter(n => !isGroup(n))
+  }));
+  const getCounts = status => {
+    const counts = { o: 0, n: 0, s: 0, t: 0 };
+    rankGroups.forEach(r => {
+      counts[r.key] = r.names.filter(n => status === 'p' ? data.st[n] === 'p' : data.st[n] === status).length;
+    });
+    return counts;
+  };
+  const formatCounts = c => `${c.o}官${c.n}士${c.s}兵${c.t}訓員`;
+
+  const configured = parseReasons(data.rs);
+  const accidentStatuses = [];
+  configured.forEach(status => {
+    if (details[status] && details[status].length) accidentStatuses.push(status);
+  });
+  Object.keys(details).forEach(status => {
+    if (!accidentStatuses.includes(status) && details[status].length) accidentStatuses.push(status);
+  });
+
+  let txt = `${unitName}\n`;
+  txt += `應到：${formatCounts({
+    o: rankGroups[0].names.length,
+    n: rankGroups[1].names.length,
+    s: rankGroups[2].names.length,
+    t: rankGroups[3].names.length
+  })}\n`;
+  txt += `實到：${formatCounts(getCounts('p'))}\n`;
+
+  const accCounts = { o: 0, n: 0, s: 0, t: 0 };
+  rankGroups.forEach(r => {
+    accCounts[r.key] = r.names.filter(n => data.st[n] && data.st[n] !== 'p').length;
+  });
+  txt += `事故：${formatCounts(accCounts)}\n`;
+
+  if (accidentStatuses.length) {
+    accidentStatuses.forEach(status => {
+      const names = details[status] || [];
+      const counts = getCounts(status);
+      const parts = [];
+      if (counts.o) parts.push(`${counts.o}官`);
+      if (counts.n) parts.push(`${counts.n}士`);
+      if (counts.s) parts.push(`${counts.s}兵`);
+      if (counts.t) parts.push(`${counts.t}訓員`);
+
+      let firstName = '';
+      for (const rg of rankGroups) {
+        firstName = names.find(name => rg.names.includes(name)) || '';
+        if (firstName) break;
+      }
+      const note = firstName ? (data.nt[firstName] || '').trim() : '';
+      const firstDisplay = firstName ? (note ? `${note}${firstName}` : firstName) : '';
+      txt += `${status}：${parts.join('')}（${firstDisplay}等${names.length}員）\n`;
+    });
+  } else {
+    txt += '無事故人員\n';
+  }
+  return { txt: txt.trim(), pending: t - p - e };
+}
+
+function openReportModal(isCSM, sourceData = null) {
+  curReportIsCSM = isCSM;
+  curReportSourceData = sourceData;
+  refreshReportPreview();
+  document.getElementById('report-modal').classList.add('show');
+}
+function switchReportFormat(isCSM) {
+  curReportIsCSM = isCSM;
+  refreshReportPreview();
+}
+function refreshReportPreview() {
+  const data = curReportSourceData || D;
+  const { txt, pending } = buildReportText(curReportIsCSM, data);
+  document.getElementById('rep-tab-duty').classList.toggle('active', !curReportIsCSM);
+  document.getElementById('rep-tab-csm').classList.toggle('active', curReportIsCSM);
+  document.getElementById('report-preview-text').value = txt;
+
+  const warnEl = document.getElementById('report-modal-warn');
+  if (pending > 0) {
+    warnEl.textContent = `⚠️ 尚有 ${pending} 人未到，建議確認後再回報`;
+    warnEl.style.color = 'var(--warning-text)';
+  } else {
+    warnEl.textContent = curReportSourceData ? '來源：歷史紀錄' : '全員已處理完成';
+    warnEl.style.color = 'var(--success-text)';
+  }
+}
+function closeReportModal() {
+  document.getElementById('report-modal').classList.remove('show');
+  curReportSourceData = null;
+}
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) { /* fallback below */ }
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyReportPreview() {
+  const txt = document.getElementById('report-preview-text').value;
+  const ok = await copyTextSafe(txt);
+  if (ok) {
+    showToast('📋 已複製回報文字');
+    closeReportModal();
+  } else {
+    showToast('⚠️ 複製失敗，請長按文字手動複製');
+  }
+}
+
+async function shareReport() {
+  if (!navigator.share) {
+    closeReportModal();
+    return;
+  }
+  const txt = document.getElementById('report-preview-text').value;
+  try {
+    await navigator.share({ text: txt });
+  } catch (err) {
+    if (err && err.name !== 'AbortError') showToast('無法開啟系統分享');
+  }
+}
+
+/* ========== 3. 歷史紀錄 ========== */
+function getHis() {
+  try {
+    const raw = localStorage.getItem(K_HIS);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+function setHis(his) {
+  localStorage.setItem(K_HIS, JSON.stringify(his));
+}
+function formatHisKey(key) {
+  const parts = key.split('_');
+  const dateStr = parts[0] || key;
+  const period = parts[1] || '';
+  return `${dateStr} ${PERIOD_LABELS[period] || period}`.trim();
+}
+function saveHis() {
+  const d = document.getElementById('his-date').value;
+  const p = document.getElementById('his-period').value;
+  if (!d) {
+    showToast('請先選擇日期');
+    return;
+  }
+  const key = `${d}_${p}`;
+  const h = getHis();
+  if (h[key] && !confirm(`「${formatHisKey(key)}」已有紀錄，要覆蓋嗎？`)) return;
+  h[key] = JSON.parse(JSON.stringify(D));
+  setHis(h);
+  renderHisList();
+  showToast(`✅ 已存入 ${formatHisKey(key)}`);
+}
+function loadHisBySelector() {
+  const d = document.getElementById('his-date').value;
+  const p = document.getElementById('his-period').value;
+  loadHisByKey(`${d}_${p}`);
+}
+function loadHisByKey(key) {
+  const h = getHis();
+  if (!h[key]) {
+    showToast('找不到此時段的紀錄');
+    return;
+  }
+  if (!confirm(`確定載入「${formatHisKey(key)}」？將覆蓋目前的點名狀態與名單。`)) return;
+  D = normalizeData(h[key]);
+  saveData();
+  syncDraftFromData();
+  renderAll();
+  showToast(`📤 已載入 ${formatHisKey(key)}`);
+  switchTab('home');
+}
+function delHis(key) {
+  if (!confirm(`確定刪除「${formatHisKey(key)}」？`)) return;
+  const h = getHis();
+  delete h[key];
+  setHis(h);
+  renderHisList();
+  showToast('已刪除紀錄');
+}
+function renderHisList() {
+  const listEl = document.getElementById('his-list');
+  listEl.innerHTML = '';
+  const h = getHis();
+  const keys = Object.keys(h).sort().reverse();
+  document.getElementById('his-count').textContent = `${keys.length} 筆`;
+
+  if (!keys.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = '<div class="empty-state-icon">🗂️</div><p>尚無歷史紀錄，可從上方存入目前點名狀態</p>';
+    listEl.appendChild(empty);
+    return;
+  }
+
+  keys.forEach(key => {
+    const snap = normalizeData(h[key]);
+    const st = computeStats(snap);
+    const card = document.createElement('div');
+    card.className = 'his-item';
+
+    const top = document.createElement('div');
+    top.className = 'his-item-top';
+    const title = document.createElement('div');
+    title.className = 'his-item-title';
+    title.textContent = formatHisKey(key);
+    const unit = document.createElement('div');
+    unit.className = 'his-item-unit';
+    unit.textContent = snap.u || '未設定單位';
+    top.append(title, unit);
+
+    const statsEl = document.createElement('div');
+    statsEl.className = 'his-item-stats';
+    statsEl.textContent = `應到 ${st.total} · 實到 ${st.present} · 事故 ${st.excused} · 未到 ${st.pending}`;
+
+    const btns = document.createElement('div');
+    btns.className = 'his-item-btns';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'btn btn-primary-soft btn-sm';
+    loadBtn.textContent = '載入';
+    loadBtn.onclick = () => loadHisByKey(key);
+
+    const repBtn = document.createElement('button');
+    repBtn.type = 'button';
+    repBtn.className = 'btn btn-outline btn-sm';
+    repBtn.textContent = '回報';
+    repBtn.onclick = () => openReportModal(false, snap);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-danger-soft btn-sm';
+    delBtn.style.flex = '0 0 auto';
+    delBtn.textContent = '刪除';
+    delBtn.onclick = () => delHis(key);
+
+    btns.append(loadBtn, repBtn, delBtn);
+    card.append(top, statsEl, btns);
+    listEl.appendChild(card);
+  });
+}
+
+/* ========== 4. 設定頁 ========== */
+function syncDraftFromData() {
+  rosterDrafts = {
+    off: [...(D.o || [])],
+    nco: [...(D.n || [])],
+    sol: [...(D.s || [])],
+    tra: [...(D.t || [])]
+  };
+  pendingRenameMap = {};
+  document.getElementById('in-unit').value = D.u || '';
+  document.getElementById('in-rs').value = D.rs || DEFAULT_REASONS;
+  setSetupDirty(false);
+}
+
+function renderSetupView() {
+  RANK_ORDER.forEach(renderPeopleManager);
+  renderReasonPreview();
+}
+
+function setSetupDirty(dirty) {
+  setupDirty = !!dirty;
+  document.getElementById('setup-save-dock').classList.toggle('show', setupDirty);
+  document.getElementById('nav-dirty-dot').classList.toggle('show', setupDirty);
+}
+
+function discardSetupChanges() {
+  if (!confirm('捨棄尚未儲存的設定變更？')) return;
+  syncDraftFromData();
+  renderSetupView();
+  showToast('已還原為上次儲存的設定');
+}
+
+function onReasonsInput() {
+  setSetupDirty(true);
+  renderReasonPreview();
+}
+function renderReasonPreview() {
+  const wrap = document.getElementById('reason-preview');
+  wrap.innerHTML = '';
+  parseReasons(document.getElementById('in-rs').value).forEach(r => {
+    const chip = document.createElement('span');
+    chip.className = 'reason-chip';
+    chip.textContent = r;
+    wrap.appendChild(chip);
+  });
+}
+
+function switchSetupTab(targetId, el) {
+  document.querySelectorAll('.setup-editor').forEach(e => e.classList.remove('active'));
+  document.getElementById('edit-' + targetId).classList.add('active');
+  document.querySelectorAll('.st-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  closeMenus();
+}
+
+function countAllDraftNames() {
+  const counts = {};
+  RANK_ORDER.forEach(type => {
+    rosterDrafts[type].forEach(item => {
+      if (isGroup(item)) return;
+      counts[item] = (counts[item] || 0) + 1;
+    });
+  });
+  return counts;
+}
+
+function getGroups(type) {
+  const groups = [{ index: -1, name: '未分組' }];
+  rosterDrafts[type].forEach((item, index) => {
+    if (isGroup(item)) groups.push({ index, name: groupName(item) });
+  });
+  return groups;
+}
+function positionAfterGroup(type, groupIndex) {
+  const list = rosterDrafts[type];
+  if (groupIndex === -1) {
+    const first = list.findIndex(isGroup);
+    return first < 0 ? list.length : first;
+  }
+  let end = list.length;
+  for (let i = groupIndex + 1; i < list.length; i++) {
+    if (isGroup(list[i])) { end = i; break; }
+  }
+  return end;
+}
+function groupForPerson(type, index) {
+  let marker = -1;
+  for (let i = 0; i < index; i++) {
+    if (isGroup(rosterDrafts[type][i])) marker = i;
+  }
+  return marker;
+}
+
+function closeMenus() {
+  document.querySelectorAll('.pop-menu.show').forEach(m => m.classList.remove('show'));
+}
+function toggleMenu(key) {
+  const menu = document.querySelector(`.pop-menu[data-key="${key}"]`);
+  if (!menu) return;
+  const shouldShow = !menu.classList.contains('show');
+  closeMenus();
+  if (shouldShow) menu.classList.add('show');
+}
+function makeMenu(key, items) {
+  const menu = document.createElement('div');
+  menu.className = 'pop-menu';
+  menu.dataset.key = key;
+  items.forEach(([text, fn, cls]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    if (cls) b.className = cls;
+    b.onclick = e => {
+      e.stopPropagation();
+      closeMenus();
+      fn();
+    };
+    menu.appendChild(b);
+  });
+  return menu;
+}
+
+function renderPeopleManager(type) {
+  const host = document.getElementById('people-' + type);
+  if (!host) return;
+  host.innerHTML = '';
+
+  const nameCounts = countAllDraftNames();
+
+  const addTop = document.createElement('button');
+  addTop.type = 'button';
+  addTop.className = 'btn btn-primary';
+  addTop.style.marginBottom = '10px';
+  addTop.textContent = `＋ 新增${RANK_CONFIG[type].label}`;
+  addTop.onclick = () => openPersonModal(type);
+  host.appendChild(addTop);
+
+  let current = { title: '未分組', marker: -1, people: [] };
+  const sections = [];
+  rosterDrafts[type].forEach((item, index) => {
+    if (isGroup(item)) {
+      if (current.marker !== -1 || current.people.length) sections.push(current);
+      current = { title: groupName(item), marker: index, people: [] };
+    } else {
+      current.people.push({ name: item, index });
+    }
+  });
+  if (current.marker !== -1 || current.people.length || sections.length === 0) sections.push(current);
+
+  sections.forEach(section => {
+    const key = `${type}-${section.marker}`;
+    const collapsed = !!collapsedSetupGroups[key];
+    const card = document.createElement('div');
+    card.className = 'group-card';
+
+    const head = document.createElement('div');
+    head.className = 'group-head';
+    head.onclick = e => {
+      if (e.target.closest('button') || e.target.closest('.pop-menu')) return;
+      collapsedSetupGroups[key] = !collapsed;
+      renderPeopleManager(type);
+    };
+
+    const title = document.createElement('div');
+    title.className = 'group-title';
+    title.textContent = section.title;
+    const badge = document.createElement('span');
+    badge.className = 'group-badge';
+    badge.textContent = `${section.people.length} 人`;
+    const chev = document.createElement('span');
+    chev.className = 'group-chevron';
+    chev.textContent = collapsed ? '▸' : '▾';
+    head.append(title, badge, chev);
+
+    if (section.marker !== -1) {
+      const wrap = document.createElement('div');
+      wrap.className = 'menu-wrap';
+      const dots = document.createElement('button');
+      dots.type = 'button';
+      dots.className = 'icon-btn';
+      dots.textContent = '⋮';
+      dots.setAttribute('aria-label', '分組選項');
+      dots.onclick = e => { e.stopPropagation(); toggleMenu(key); };
+      wrap.append(dots, makeMenu(key, [
+        ['重新命名', () => openGroupModal(type, section)],
+        ['移除分組標題', () => removeGroup(type, section), 'menu-danger']
+      ]));
+      head.appendChild(wrap);
+    }
+    card.appendChild(head);
+
+    if (!collapsed) {
+      if (!section.people.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-group';
+        empty.textContent = '尚無人員';
+        card.appendChild(empty);
+      }
+      section.people.forEach((person, pIdx) => {
+        const row = document.createElement('div');
+        row.className = 'person-row';
+        const label = document.createElement('div');
+        label.className = 'person-name';
+        label.textContent = person.name;
+        row.appendChild(label);
+
+        if (nameCounts[person.name] > 1) {
+          const dup = document.createElement('span');
+          dup.className = 'dup-badge';
+          dup.textContent = '重複姓名';
+          row.appendChild(dup);
         }
-        if(!confirm('還原備份會覆蓋目前資料，確定嗎？')) return;
-        D={
-            u:d.cur.u||'', o:d.cur.o||[], n:d.cur.n||[], s:d.cur.s||[], t:d.cur.t||[],
-            rs:d.cur.rs||'', st:d.cur.st||{}, nt:d.cur.nt||{}, lck:d.cur.lck||{}, tm:d.cur.tm||{}
-        };
-        localStorage.setItem(K_DATA,JSON.stringify(D));
-        localStorage.setItem(K_HIS,JSON.stringify(d.his&&typeof d.his==='object'?d.his:{}));
-        location.reload();
-    }catch(err){ alert("備份碼無法讀取，請確認內容完整。"); }
+
+        const mw = document.createElement('div');
+        mw.className = 'menu-wrap';
+        const pd = document.createElement('button');
+        pd.type = 'button';
+        pd.className = 'icon-btn';
+        pd.textContent = '⋮';
+        pd.setAttribute('aria-label', `${person.name} 選項`);
+        const pKey = `${type}-person-${person.index}`;
+        pd.onclick = e => { e.stopPropagation(); toggleMenu(pKey); };
+        const items = [
+          ['編輯／移動', () => openPersonModal(type, person.index)]
+        ];
+        if (pIdx > 0) items.push(['上移', () => swapPerson(type, person.index, section.people[pIdx - 1].index)]);
+        if (pIdx < section.people.length - 1) items.push(['下移', () => swapPerson(type, person.index, section.people[pIdx + 1].index)]);
+        items.push(['刪除', () => deletePerson(type, person), 'menu-danger']);
+        mw.append(pd, makeMenu(pKey, items));
+        row.appendChild(mw);
+        card.appendChild(row);
+      });
+
+      const ga = document.createElement('button');
+      ga.type = 'button';
+      ga.className = 'group-add';
+      ga.textContent = '＋ 加入此分組';
+      ga.onclick = () => openPersonModal(type, null, section.marker);
+      card.appendChild(ga);
+    }
+    host.appendChild(card);
+  });
+
+  const newGrp = document.createElement('button');
+  newGrp.type = 'button';
+  newGrp.className = 'new-group-btn';
+  newGrp.textContent = '＋ 建立新分組';
+  newGrp.onclick = () => openGroupModal(type);
+  host.appendChild(newGrp);
+
+  const batch = document.createElement('details');
+  batch.className = 'batch-box';
+  const summary = document.createElement('summary');
+  summary.textContent = '批次貼上多位姓名';
+  batch.appendChild(summary);
+  const area = document.createElement('textarea');
+  area.id = 'batch-' + type;
+  area.className = 'form-control';
+  area.style.marginTop = '8px';
+  area.style.minHeight = '86px';
+  area.placeholder = '每行一位姓名，或以空白、逗號分隔';
+  batch.appendChild(area);
+  const actions = document.createElement('div');
+  actions.className = 'batch-actions';
+  const select = document.createElement('select');
+  select.id = 'batch-group-' + type;
+  select.className = 'form-control';
+  getGroups(type).forEach(g => select.appendChild(new Option(`加入：${g.name}`, g.index)));
+  const paste = document.createElement('button');
+  paste.type = 'button';
+  paste.className = 'btn btn-primary';
+  paste.style.width = 'auto';
+  paste.style.whiteSpace = 'nowrap';
+  paste.textContent = '加入名單';
+  paste.onclick = () => batchAdd(type);
+  actions.append(select, paste);
+  batch.appendChild(actions);
+  host.appendChild(batch);
+}
+
+function swapPerson(type, i, j) {
+  const arr = rosterDrafts[type];
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  setSetupDirty(true);
+  renderPeopleManager(type);
+}
+
+let editingOriginalName = null;
+function checkDuplicateWarn() {
+  const val = cleanName(document.getElementById('setup-person-name').value);
+  const warn = document.getElementById('setup-dup-warn');
+  if (!val) {
+    warn.style.display = 'none';
+    return;
+  }
+  const counts = countAllDraftNames();
+  const isDup = counts[val] && val !== editingOriginalName;
+  if (isDup) {
+    warn.textContent = '⚠️ 名單中已有相同姓名，可能會造成點名狀態衝突';
+    warn.style.display = 'block';
+  } else {
+    warn.style.display = 'none';
+  }
+}
+
+function openPersonModal(type, index = null, group = -1) {
+  if (index !== null) group = groupForPerson(type, index);
+  const originalName = index === null ? '' : rosterDrafts[type][index];
+  editingOriginalName = originalName;
+
+  const m = document.getElementById('setup-modal');
+  const nameInput = document.getElementById('setup-person-name');
+  const rankSel = document.getElementById('setup-person-rank');
+  const grpSel = document.getElementById('setup-person-group');
+
+  document.getElementById('setup-modal-title').textContent = index === null ? '新增人員' : '編輯／移動人員';
+  document.getElementById('setup-person-fields').style.display = 'block';
+  document.getElementById('setup-group-fields').style.display = 'none';
+  document.getElementById('setup-dup-warn').style.display = 'none';
+  nameInput.value = originalName;
+
+  rankSel.innerHTML = '';
+  RANK_ORDER.forEach(id => {
+    const opt = new Option(RANK_CONFIG[id].label, id);
+    opt.selected = id === type;
+    rankSel.appendChild(opt);
+  });
+
+  const fillGroups = () => {
+    grpSel.innerHTML = '';
+    getGroups(rankSel.value).forEach(g => grpSel.appendChild(new Option(g.name, g.index)));
+    if (rankSel.value === type) grpSel.value = String(group);
+  };
+  rankSel.onchange = fillGroups;
+  fillGroups();
+
+  const confirmBtn = document.getElementById('setup-modal-confirm');
+  confirmBtn.textContent = index === null ? '確認新增' : '儲存變更';
+  confirmBtn.onclick = () => {
+    const value = cleanName(nameInput.value);
+    if (!value) {
+      nameInput.focus();
+      return;
+    }
+    const target = rankSel.value;
+    let targetGroup = Number(grpSel.value);
+    if (index !== null) {
+      if (originalName && originalName !== value) {
+        pendingRenameMap[originalName] = value;
+      }
+      rosterDrafts[type].splice(index, 1);
+      if (target === type && targetGroup > index) targetGroup--;
+    }
+    rosterDrafts[target].splice(positionAfterGroup(target, targetGroup), 0, value);
+    setSetupDirty(true);
+    closeSetupModal();
+    RANK_ORDER.forEach(renderPeopleManager);
+  };
+
+  m.classList.add('show');
+  setTimeout(() => nameInput.focus(), 50);
+}
+
+function openGroupModal(type, section = null) {
+  const m = document.getElementById('setup-modal');
+  const input = document.getElementById('setup-group-name');
+  document.getElementById('setup-modal-title').textContent = section ? '重新命名分組' : '建立新分組';
+  document.getElementById('setup-person-fields').style.display = 'none';
+  document.getElementById('setup-group-fields').style.display = 'block';
+  input.value = section ? section.title : '';
+
+  const confirmBtn = document.getElementById('setup-modal-confirm');
+  confirmBtn.textContent = section ? '儲存名稱' : '建立';
+  confirmBtn.onclick = () => {
+    const value = input.value.trim();
+    if (!value) {
+      input.focus();
+      return;
+    }
+    if (section) {
+      rosterDrafts[type][section.marker] = groupMarker(value);
+    } else {
+      rosterDrafts[type].push(groupMarker(value));
+    }
+    setSetupDirty(true);
+    closeSetupModal();
+    renderPeopleManager(type);
+  };
+
+  m.classList.add('show');
+  setTimeout(() => input.focus(), 50);
+}
+
+function closeSetupModal() {
+  document.getElementById('setup-modal').classList.remove('show');
+  editingOriginalName = null;
+}
+
+function removeGroup(type, section) {
+  if (!confirm(`移除「${section.title}」分組標題？（人員會保留）`)) return;
+  rosterDrafts[type].splice(section.marker, 1);
+  setSetupDirty(true);
+  renderPeopleManager(type);
+}
+function deletePerson(type, person) {
+  if (!confirm(`確定刪除「${person.name}」嗎？`)) return;
+  rosterDrafts[type].splice(person.index, 1);
+  setSetupDirty(true);
+  renderPeopleManager(type);
+}
+function batchAdd(type) {
+  const area = document.getElementById('batch-' + type);
+  const rawNames = parseList(area.value).map(cleanName).filter(Boolean);
+  if (!rawNames.length) {
+    area.focus();
+    return;
+  }
+  const existing = countAllDraftNames();
+  const toAdd = [];
+  let dupCount = 0;
+  rawNames.forEach(n => {
+    if (existing[n] || toAdd.includes(n)) dupCount++;
+    else toAdd.push(n);
+  });
+
+  if (toAdd.length) {
+    const group = Number(document.getElementById('batch-group-' + type).value);
+    rosterDrafts[type].splice(positionAfterGroup(type, group), 0, ...toAdd);
+    setSetupDirty(true);
+    area.value = '';
+    RANK_ORDER.forEach(renderPeopleManager);
+    showToast(dupCount ? `已加入 ${toAdd.length} 位（略過重複 ${dupCount} 位）` : `已加入 ${toAdd.length} 位人員`);
+  } else {
+    showToast(`皆為重複姓名（${dupCount} 位），未重複加入`);
+  }
+}
+
+function saveSetup() {
+  D.u = document.getElementById('in-unit').value.trim();
+  const cleanArr = arr => arr.filter(x => isGroup(x) || cleanName(x)).map(x => isGroup(x) ? x : cleanName(x));
+  D.o = cleanArr(rosterDrafts.off);
+  D.n = cleanArr(rosterDrafts.nco);
+  D.s = cleanArr(rosterDrafts.sol);
+  D.t = cleanArr(rosterDrafts.tra);
+  D.rs = parseReasons(document.getElementById('in-rs').value).join(',');
+
+  // 若有改名，遷移點名狀態／備註／鎖定
+  Object.entries(pendingRenameMap).forEach(([oldName, newName]) => {
+    if (oldName === newName || D.st[newName] !== undefined) return;
+    if (D.st[oldName] !== undefined) { D.st[newName] = D.st[oldName]; delete D.st[oldName]; }
+    if (D.nt[oldName] !== undefined) { D.nt[newName] = D.nt[oldName]; delete D.nt[oldName]; }
+    if (D.lck[oldName] !== undefined) { D.lck[newName] = D.lck[oldName]; delete D.lck[oldName]; }
+  });
+  pendingRenameMap = {};
+
+  saveData();
+  syncDraftFromData();
+  renderSetupView();
+  renderAll();
+  showToast('✅ 設定已儲存');
+}
+
+/* ========== 備份與還原 ========== */
+function getBackupPayload() {
+  return JSON.stringify({ cur: D, his: getHis() }, null, 2);
+}
+async function exportBackupText() {
+  const ok = await copyTextSafe(JSON.stringify({ cur: D, his: getHis() }));
+  showToast(ok ? '📋 已複製備份碼' : '⚠️ 複製失敗，請改用「下載備份檔」');
+}
+function exportBackupFile() {
+  const blob = new Blob([getBackupPayload()], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const safeUnit = (D.u || 'rollcall').replace(/[\\/:*?"<>|]/g, '_');
+  a.download = `${safeUnit}-backup-${getLocalDateStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('⬇ 已下載 JSON 備份檔');
+}
+function triggerImportFile() {
+  const inp = document.getElementById('import-file-input');
+  inp.value = '';
+  inp.click();
+}
+function handleImportFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => applyBackupJson(String(reader.result || ''));
+  reader.readAsText(file, 'utf-8');
+}
+function openImportTextModal() {
+  document.getElementById('import-text-area').value = '';
+  document.getElementById('import-modal').classList.add('show');
+}
+function closeImportModal() {
+  document.getElementById('import-modal').classList.remove('show');
+}
+function submitImportText() {
+  const raw = document.getElementById('import-text-area').value.trim();
+  if (!raw) return;
+  if (applyBackupJson(raw)) closeImportModal();
+}
+function applyBackupJson(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.cur || typeof parsed.cur !== 'object' ||
+        !Array.isArray(parsed.cur.o) || !Array.isArray(parsed.cur.n) ||
+        !Array.isArray(parsed.cur.s) || !Array.isArray(parsed.cur.t)) {
+      throw new Error('格式不正確');
+    }
+    if (!confirm('還原備份會覆蓋目前資料與歷史紀錄，確定嗎？')) return false;
+    D = normalizeData(parsed.cur);
+    saveData();
+    setHis(parsed.his && typeof parsed.his === 'object' && !Array.isArray(parsed.his) ? parsed.his : {});
+    syncDraftFromData();
+    renderSetupView();
+    renderAll();
+    renderHisList();
+    showToast('✅ 備份已成功還原');
+    return true;
+  } catch (err) {
+    showToast('⚠️ 備份格式無法讀取，請確認內容完整');
+    return false;
+  }
+}
+
+/* ========== 重置 ========== */
+function resetUnlockedOnly() {
+  const people = getPeople(D);
+  const toClear = people.filter(({ name }) => !D.lck[name] && (D.st[name] || D.nt[name]));
+  if (!toClear.length) {
+    showToast('沒有可重置的未鎖定人員');
+    return;
+  }
+  captureUndo();
+  toClear.forEach(({ name }) => {
+    delete D.st[name];
+    delete D.nt[name];
+  });
+  saveData();
+  renderAll();
+  showToast(`🔒 已保留鎖定人員，重置 ${toClear.length} 位狀態`, true);
+}
+function openResetConfirmModal() {
+  document.getElementById('reset-modal').classList.add('show');
+}
+function closeResetModal() {
+  document.getElementById('reset-modal').classList.remove('show');
+}
+function confirmFullReset() {
+  captureUndo();
+  D.st = {};
+  D.nt = {};
+  D.lck = {};
+  D.tm = {};
+  saveData();
+  closeResetModal();
+  renderAll();
+  showToast('🔄 已清空今日點名狀態', true);
 }
 </script>
 </body>
