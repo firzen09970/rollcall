@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、事故備註、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v6.6（含排哨）</title>
+<title>部隊點名系統 v6.7（含排哨）</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1518,6 +1518,10 @@ textarea.form-control {
 .duty-absent-day { font-size:.88rem; padding:4px 0; border-bottom:1px dashed var(--border); }
 .duty-slot-unit { font-size:.72rem; color:var(--text-muted); }
 .duty-other .duty-slot-unit { font-weight:700; }
+/* 手動指定覆蓋（v6.7）：明顯變色 + 「手動」小標籤 */
+.duty-manual { border:2px solid var(--warning-border); background:var(--warning-soft); }
+.duty-manual-tag { color:var(--warning-text); border-color:var(--warning-border);
+  background:var(--warning-soft); font-weight:700; }
 
 /* ===== 四步流程（v6.6） ===== */
 .duty-steps { display:flex; gap:4px; list-style:none; margin:0 0 14px; padding:0; }
@@ -1751,6 +1755,10 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
 .duty-missing { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger-text); }
 .duty-slot-reason { font-size: 0.78rem; color: var(--danger-text); }
 .duty-other { border-style: dashed; background: var(--surface-subtle); color: var(--text-muted); opacity: 1; }
+/* 手動指定覆蓋（v6.7）：警告色底+邊框，一眼看出是手動改的 */
+.duty-manual { border: 2px solid var(--warning-border); background: var(--warning-soft); }
+.duty-other.duty-manual { border-style: dashed; background: var(--warning-soft); }
+.duty-manual-tag { color: var(--warning-text); border-color: var(--warning-border); background: var(--warning-soft); }
 .duty-person { padding: 12px 0; gap: 12px; }
 .duty-person-main { flex: 1 1 150px; overflow-wrap: anywhere; }
 .duty-person label { min-height: 48px; font-size: 0.94rem; gap: 6px; }
@@ -2021,7 +2029,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
       <button type="button" id="setup-save-btn" class="btn btn-success btn-sm" onclick="saveSetup()">✓ 儲存設定</button>
     </div>
   </section>
-  <!-- 排哨頁（v6.6 四步流程：1日期 2指定 3排班 4完成） -->
+  <!-- 排哨頁（v6.7 四步流程：1日期 2指定 3排班 4完成） -->
   <section id="view-duty" class="page-view" aria-label="排哨">
     <div class="card">
       <ol class="duty-steps" id="duty-steps" aria-label="排哨步驟">
@@ -2045,6 +2053,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
 
       <div class="duty-panel" data-panel="2" hidden>
         <p class="section-sub" id="duty-designate-hint"></p>
+        <button type="button" id="duty-rotation-apply" class="btn btn-primary duty-next" onclick="dutyClearDesignatedRange()">照輪序排</button>
         <button type="button" id="duty-designate-toggle" class="btn btn-outline" style="display:none" onclick="dutyToggleDesignateMode()">指定：開</button>
         <details class="duty-fold">
           <summary>批次</summary>
@@ -4177,6 +4186,18 @@ function dutySetDesignatedOverride(map, date, refId, startMin, desiredOurs, auto
   }
   return map;
 }
+// 清除指定日期的手動覆蓋，回到輪序自動判定；回傳清除格數（v6.7）
+function dutyClearDesignated(map, dates) {
+  let n = 0;
+  (dates || []).forEach(ds => {
+    if (map && map[ds]) { n += Object.keys(map[ds]).length; delete map[ds]; }
+  });
+  return n;
+}
+function dutyCountDesignated(map, dates) {
+  const list = dates || Object.keys(map || {});
+  return list.reduce((sum, ds) => sum + (map && map[ds] ? Object.keys(map[ds]).length : 0), 0);
+}
 function dutyManualDesignation(date, refId, startMin) {
   const v = DUTY && DUTY.designated && DUTY.designated[date]
     ? DUTY.designated[date][dutySlotKey(refId, startMin)] : undefined;
@@ -4656,6 +4677,15 @@ function dutyDesignateBatch(mode) {
   const label = { all:'全我單位', none:'全他單位', agOnly:'只安官', dkOnly:'只彈庫', copyPrev:'已複製' }[mode] || '已套用';
   showToast(label + '，請重排');
 }
+// 一鍵照輪序排：清掉目前區間全部手動指定，回到輪序自動判定（v6.7）
+function dutyClearDesignatedRange() {
+  if (!DUTY) loadDuty();
+  const dates = dutyRangeDates();
+  const cleared = dutyClearDesignated(DUTY.designated, dates);
+  dutySyncDesignatedToSchedule(dates);
+  saveDuty(); renderDuty();
+  showToast(cleared ? '已照輪序，請重排' : '已是輪序');
+}
 function dutyToggleLineOther(on) {
   DUTY.settings.showOtherInLine = !!on; saveDuty();
 }
@@ -4670,10 +4700,16 @@ function dutySaveRotation() {
   if (!units.length) { showToast('單位不可空白'); return; }
   if (!anchorDate || dutyAgShiftIndex(anchorShift) < 0) { showToast('請選基準'); return; }
   if (!units.includes(anchorUnit)) anchorUnit = units[0];
+  // 填了我單位且有殘留手動指定時，提醒一併清除，免得別連班被誤排（v6.7）
+  let clearManual = false;
+  if (myUnit && units.includes(myUnit) && dutyCountDesignated(DUTY.designated) > 0) {
+    clearManual = confirm('清除全部手動指定，照輪序排？');
+  }
   DUTY.rotation = {
     enabled: document.getElementById('duty-rot-enabled').checked,
     units, anchorDate, anchorShift, anchorUnit, myUnit
   };
+  if (clearManual) dutyClearDesignated(DUTY.designated, Object.keys(DUTY.designated));
   // 輪序變更後同步所有已存班表（新變免排的格清人/解鎖，切回需排的待重排）
   dutySyncDesignatedToSchedule(Object.keys(DUTY.schedule));
   saveDuty(); renderDuty();
@@ -4907,11 +4943,11 @@ function renderDuty() {
         html += '<button type="button" class="duty-slot'
           + (other ? ' duty-other' : s.personId ? '' : hasSaved ? ' duty-missing' : ' duty-pending')
           + (s.gray && !other ? ' duty-gray' : '')
+          + (manual !== undefined ? ' duty-manual' : '')
           + '" onclick="dutySlotClick(\''+ds+'\',\''+s.refId+'\','+s.startMin+')">'
           + '<span class="duty-slot-time">'+s.label+(!other && s.locked?'・鎖定':'')+'</span>'
-          + (!other && unit ? '<span class="duty-slot-unit">'+dutyEsc(unit)
-              + (manual !== undefined ? '・手動指定' : '')+'</span>'
-            : manual !== undefined ? '<span class="duty-slot-unit">手動指定</span>' : '')
+          + (manual !== undefined ? '<span class="duty-slot-unit duty-manual-tag">手動</span>'
+            : !other && unit ? '<span class="duty-slot-unit">'+dutyEsc(unit)+'</span>' : '')
           + '<span class="duty-slot-name">'+name+'</span>'
           + (!other && !s.personId && hasSaved
               ? '<span class="duty-slot-reason">'+dutyEsc(s.missingReason||'')+'</span>' : '')
@@ -4964,7 +5000,7 @@ if (typeof module !== 'undefined' && module.exports) {
     dutySlotKey, dutyIsOursIn, dutySetOursIn, dutyBatchDesignated, dutyAllShiftKeys,
     dutyIsAbsentReason, dutyAbsentMapForDate, dutyHasRollcallRecord,
     dutyRotationDefault, dutyParseUnits, dutyRotationUnitFor, dutyRotationAutoOurs,
-    dutyEffectiveOursIn, dutySetDesignatedOverride,
+    dutyEffectiveOursIn, dutySetDesignatedOverride, dutyClearDesignated, dutyCountDesignated,
     loadDuty, dutySchedulerPeople, dutyStats };
 }
 
