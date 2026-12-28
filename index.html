@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、事故備註、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v5.0</title>
+<title>部隊點名系統 v6.0（含排哨）</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1476,6 +1476,37 @@ textarea.form-control {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== 排哨頁（v6 新增） ===== */
+.duty-controls { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.duty-controls label { flex:1 1 120px; font-size:.85rem; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px; }
+.duty-btn-row { display:flex; gap:8px; margin:10px 0; }
+.duty-btn-row .btn { flex:1; }
+.duty-line-preview { min-height:180px; margin-top:10px; font-family:ui-monospace,monospace; white-space:pre; }
+.duty-date { margin:0 0 8px; font-size:1rem; }
+.duty-post-name { font-weight:700; margin:10px 0 6px; color:var(--primary-text); }
+.duty-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px; }
+.duty-slot { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 6px;
+  border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-subtle);
+  color:var(--text); cursor:pointer; min-height:64px; font:inherit; }
+.duty-slot-time { font-size:.8rem; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+.duty-slot-name { font-weight:700; word-break:break-all; }
+.duty-gray { border-color:var(--primary-border); background:var(--primary-soft); }
+.duty-missing { border-color:#fecaca; background:#fef2f2; color:#b91c1c; }
+.duty-slot-reason { font-size:.72rem; color:#b91c1c; text-align:center; }
+.duty-person { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 0; border-bottom:1px solid var(--border); }
+.duty-person-main { flex:1 1 160px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.duty-rank { font-size:.78rem; color:var(--text-muted); }
+.duty-unavail-tag { font-size:.75rem; color:#b45309; }
+.duty-person label { font-size:.88rem; display:flex; gap:4px; align-items:center; }
+.duty-subhead { margin:16px 0 4px; font-size:.95rem; }
+.duty-check { display:flex; gap:8px; align-items:center; margin:10px 0; font-size:.92rem; }
+.duty-table { width:100%; border-collapse:collapse; font-size:.88rem; }
+.duty-table th,.duty-table td { padding:6px 4px; border-bottom:1px solid var(--border); text-align:center; }
+.duty-table th:first-child,.duty-table td:first-child { text-align:left; }
+.bottom-nav-inner { max-width:640px; width:100%; display:flex; }
+.bottom-nav .nav-item { flex:1; }
+
 </style>
 </head>
 <body>
@@ -1707,6 +1738,60 @@ textarea.form-control {
       <button type="button" id="setup-save-btn" class="btn btn-success btn-sm" onclick="saveSetup()">✓ 儲存設定</button>
     </div>
   </section>
+  <!-- 排哨頁（v6 新增） -->
+  <section id="view-duty" class="page-view" aria-label="排哨">
+    <div class="card">
+      <div class="section-header"><h2 class="section-title">🛡️ 自動排勤務／衛哨</h2></div>
+      <p class="section-sub">安全士官 9 班＋彈庫 12 班（偶數班），每班 1 人，勤務日 22:00 起算。
+      歇哨 6 小時、灰色時段（00–06、12–14）不可連續三天、依公平值輪替。人員與點名共用同一份名冊。</p>
+      <div class="duty-controls">
+        <label>起日<input type="date" id="duty-start" class="form-control"></label>
+        <label>天數<input type="number" id="duty-days" class="form-control" min="1" max="62" value="7"></label>
+      </div>
+      <p class="section-sub" id="duty-manpower-hint"></p>
+      <button type="button" class="btn btn-primary" onclick="dutyGenerate()">⚡ 自動排班</button>
+      <div class="duty-btn-row">
+        <button type="button" class="btn btn-primary-soft" onclick="dutyCopyLine()">📋 複製 LINE 班表</button>
+        <button type="button" class="btn btn-outline" onclick="dutyPreviewLine()">👀 預覽</button>
+      </div>
+      <textarea id="duty-line-preview" class="form-control duty-line-preview" readonly style="display:none"></textarea>
+      <p class="section-sub">點任一格可手動換人，換過自動鎖定 🔒，重排不會覆蓋；缺人會紅字標示原因。</p>
+    </div>
+    <div id="duty-result"></div>
+    <div class="card">
+      <div class="section-header"><h2 class="section-title">👥 資格與不可排日期</h2></div>
+      <p class="section-sub">名冊來自點名設定，未勾選資格者不會被排入該哨。未設定者預設兩哨皆可。</p>
+      <div class="duty-btn-row">
+        <button type="button" class="btn btn-outline" onclick="dutyBulkQuals('both')">全員兩哨皆可</button>
+        <button type="button" class="btn btn-outline" onclick="dutyBulkQuals('rank')">軍官/士官→安官、士兵/訓員→彈庫</button>
+      </div>
+      <div id="duty-sample-row" style="display:none">
+        <button type="button" class="btn btn-primary-soft" onclick="dutyAddSamples()">＋ 加入範例人員01～12 試排</button>
+      </div>
+      <div id="duty-people-list"></div>
+      <h3 class="duty-subhead">新增不可排日期（休假／公差）</h3>
+      <div class="duty-controls">
+        <label>人員<select id="duty-unavail-person" class="form-control"></select></label>
+        <label>起<input type="date" id="duty-unavail-from" class="form-control"></label>
+        <label>迄<input type="date" id="duty-unavail-to" class="form-control"></label>
+      </div>
+      <button type="button" class="btn btn-outline" onclick="dutyAddUnavail()">＋ 新增不可排區間</button>
+    </div>
+    <div class="card">
+      <div class="section-header"><h2 class="section-title">📊 排哨統計</h2></div>
+      <div id="duty-stats"></div>
+    </div>
+    <div class="card">
+      <div class="section-header"><h2 class="section-title">⚙️ 排哨規則</h2></div>
+      <div class="duty-controls">
+        <label>歇哨時數<input type="number" id="duty-set-rest" class="form-control" min="0" max="24"></label>
+        <label>每日班數上限<input type="number" id="duty-set-max" class="form-control" min="1" max="9"></label>
+        <label>隨機擾動（節）<input type="number" id="duty-set-jitter" class="form-control" min="0" max="2" step="0.1"></label>
+      </div>
+      <label class="duty-check"><input type="checkbox" id="duty-set-gray"> 灰色時段（00–06、12–14）不可連續三天</label>
+      <button type="button" class="btn btn-success" onclick="dutySaveSettings()">✓ 儲存規則</button>
+    </div>
+  </section>
 </main>
 
 <!-- 底部導覽列 -->
@@ -1720,6 +1805,10 @@ textarea.form-control {
       <span class="nav-icon" aria-hidden="true">📝</span>
       <span>點名</span>
       <span id="nav-pending-badge" class="nav-badge"></span>
+    </button>
+    <button type="button" class="nav-item" data-tab="duty" onclick="switchTab('duty')">
+      <span class="nav-icon" aria-hidden="true">🛡️</span>
+      <span>排哨</span>
     </button>
     <button type="button" class="nav-item" data-tab="history" onclick="switchTab('history')">
       <span class="nav-icon" aria-hidden="true">📅</span>
@@ -2115,6 +2204,7 @@ function switchTab(id) {
   if (id === 'home') renderDashboard();
   if (id === 'roster') renderRoster();
   if (id === 'history') renderHisList();
+  if (id === 'duty') renderDuty();
   if (id === 'setup') {
     // 若尚有未儲存變更，保留草稿不覆蓋
     if (!setupDirty) syncDraftFromData();
@@ -3505,7 +3595,7 @@ function saveSetup() {
 
 /* ========== 備份與還原 ========== */
 function getBackupPayload() {
-  return JSON.stringify({ cur: D, his: getHis() }, null, 2);
+  return JSON.stringify({ cur: D, his: getHis(), duty: (DUTY || loadDuty()) }, null, 2);
 }
 async function exportBackupText() {
   const ok = await copyTextSafe(JSON.stringify({ cur: D, his: getHis() }));
@@ -3560,6 +3650,9 @@ function applyBackupJson(raw) {
     D = normalizeData(parsed.cur);
     saveData();
     setHis(parsed.his && typeof parsed.his === 'object' && !Array.isArray(parsed.his) ? parsed.his : {});
+    if (parsed.duty && typeof parsed.duty === 'object' && !Array.isArray(parsed.duty)) {
+      DUTY = Object.assign(dutyDefault(), parsed.duty); saveDuty();
+    }
     syncDraftFromData();
     renderSetupView();
     renderAll();
@@ -3606,6 +3699,469 @@ function confirmFullReset() {
   renderAll();
   showToast('🔄 已清空今日點名狀態', true);
 }
+/* ========== 排勤務／衛哨（v6 新增） ==========
+   排班邏輯移植自 APK 版 Scheduler（同一套規則）：
+   規則概念來自 Ping-Hsun-Chiang/ROCAF-roster 文件（資格吻合、歇哨6小時、
+   灰色時段不可連續三天、公平值、jitter、MRV backtracking、排不滿標示原因），
+   班次與 LINE 匯出沿用 whistle/whistle564（彈庫偶數班、勤務日22:00起算）。
+   人員名冊與點名共用同一份（getPeople(D)），資格/不可排/班表另存
+   localStorage 'army_v3_duty'，不動原點名資料 army_v3_data / army_v3_his。 */
+const K_DUTY = 'army_v3_duty';
+const DUTY_POSTS = [
+  { id: 'ag', name: '安全士官', short: '安官', shifts: [[22,2],[24,2],[26,2],[28,2],[30,2],[32,4],[36,2],[38,4],[42,4]] },
+  { id: 'dk', name: '彈庫', short: '彈庫', shifts: [[22,2],[24,2],[26,2],[28,2],[30,2],[32,2],[34,2],[36,2],[38,2],[40,2],[42,2],[44,2]] }
+];
+let DUTY = null;
+
+function dutyDefault() {
+  return { quals: {}, inactive: {}, unavail: {}, schedule: {},
+           settings: { restHours: 6, maxPerDay: 3, grayRule: true, jitter: 0.5 },
+           rangeStart: '', rangeDays: 7 };
+}
+function loadDuty() {
+  try {
+    const raw = localStorage.getItem(K_DUTY);
+    const p = raw ? JSON.parse(raw) : null;
+    DUTY = Object.assign(dutyDefault(), (p && typeof p === 'object') ? p : {});
+    DUTY.settings = Object.assign(dutyDefault().settings, DUTY.settings || {});
+  } catch (_) { DUTY = dutyDefault(); }
+  return DUTY;
+}
+function saveDuty() {
+  try { localStorage.setItem(K_DUTY, JSON.stringify(DUTY)); }
+  catch (_) { if (typeof showToast === 'function') showToast('⚠️ 排哨資料儲存失敗'); }
+}
+function dutyPeople() {
+  // 與點名共用名冊；同名只取第一位（原設定頁已有重複檢查）
+  const seen = new Set(), out = [];
+  getPeople(D).forEach(p => { if (!seen.has(p.name)) { seen.add(p.name); out.push(p); } });
+  return out;
+}
+function dutyQualsOf(name) {
+  const q = DUTY.quals[name];
+  return Array.isArray(q) ? q : ['ag', 'dk']; // 未設定者預設兩哨皆可
+}
+function dutyEpochDay(ds) { const [y,m,d] = ds.split('-').map(Number); return Math.floor(Date.UTC(y, m-1, d) / 86400000); }
+function dutyDateStr(epoch) { const t = new Date(epoch * 86400000); return t.toISOString().slice(0,10); }
+function dutyAddDays(ds, n) { return dutyDateStr(dutyEpochDay(ds) + n); }
+function dutyHourLabel(h) { return h === 24 ? '24' : String(h % 24).padStart(2,'0'); }
+function dutyShiftLabel(startMin, endMin) { return dutyHourLabel(startMin/60) + '-' + dutyHourLabel(endMin/60); }
+function dutyIsGray(startMin) { const h = Math.floor(startMin/60) % 24; return h < 6 || h === 12; }
+function dutyEsc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- Scheduler（APK 版 Scheduler.java 的 JS 移植，邏輯一致） ---------- */
+const DutyScheduler = (() => {
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function unavailableOn(p, day) { return (p.unavailable||[]).some(r => day >= r[0] && day <= r[1]); }
+  function newState(people) {
+    const st = { total:{}, gray:{}, grayDays:{}, intervals:{}, perDay:{} };
+    people.forEach(p => { st.total[p.id]=p.baseTotal||0; st.gray[p.id]=p.baseGray||0;
+      st.grayDays[p.id]=new Set(p.baseGrayDays||[]); st.intervals[p.id]=(p.baseIntervals||[]).slice();
+      st.perDay[p.id]={}; });
+    return st;
+  }
+  function cloneState(src, people) {
+    const st = newState(people);
+    people.forEach(p => { st.total[p.id]=src.total[p.id]; st.gray[p.id]=src.gray[p.id];
+      st.grayDays[p.id]=new Set(src.grayDays[p.id]); st.intervals[p.id]=src.intervals[p.id].slice();
+      st.perDay[p.id]=Object.assign({}, src.perDay[p.id]); });
+    return st;
+  }
+  const absStart = s => s.epochDay*1440 + s.startMin;
+  const absEnd = s => s.epochDay*1440 + s.endMin;
+  function assign(st, p, s) {
+    st.total[p.id]++; if (s.gray) { st.gray[p.id]++; st.grayDays[p.id].add(s.epochDay); }
+    if (s.kind === 'post') st.intervals[p.id].push([absStart(s), absEnd(s)]);
+    st.perDay[p.id][s.epochDay] = (st.perDay[p.id][s.epochDay]||0) + 1;
+  }
+  function unassign(st, p, s, all) {
+    st.total[p.id]--;
+    if (s.gray) { st.gray[p.id]--;
+      const still = all.some(o => o!==s && o.personId===p.id && o.gray && o.epochDay===s.epochDay);
+      if (!still && !(p.baseGrayDays||[]).includes(s.epochDay)) st.grayDays[p.id].delete(s.epochDay); }
+    if (s.kind === 'post') st.intervals[p.id] = st.intervals[p.id].filter(iv => !(iv[0]===absStart(s)&&iv[1]===absEnd(s)));
+    st.perDay[p.id][s.epochDay]--;
+  }
+  function blockReason(p, s, st, opt) {
+    if (!p.active) return '停用';
+    if (!p.quals.includes(s.refId)) return '資格不符';
+    if (unavailableOn(p, s.epochDay)) return '不可排日期';
+    if ((st.perDay[p.id][s.epochDay]||0) >= opt.maxPerDay) return '當日班數上限';
+    if (s.kind === 'post') for (const iv of st.intervals[p.id]) {
+      if (absStart(s) < iv[1] && iv[0] < absEnd(s)) return '時段重疊';
+      const gap = absStart(s) >= iv[1] ? absStart(s)-iv[1] : iv[0]-absEnd(s);
+      if (gap < opt.restHours*60) return '歇哨未滿' + opt.restHours + '小時';
+    }
+    if (opt.grayRule && s.gray) { const g = st.grayDays[p.id], d = s.epochDay;
+      if ((g.has(d-2)&&g.has(d-1)) || (g.has(d-1)&&g.has(d+1)) || (g.has(d+1)&&g.has(d+2)))
+        return '灰色時段連續三天'; }
+    return null;
+  }
+  function score(p, s, st, opt, rng) {
+    const wd = Math.max(1, p.workDays||1);
+    let sc = (st.total[p.id]+1)/wd;
+    if (s.gray) { sc += 0.5*(st.gray[p.id]+1)/wd;
+      if (st.grayDays[p.id].has(s.epochDay-1)) sc += 1.0/wd;
+      if (st.grayDays[p.id].has(s.epochDay-2)) sc += 0.5/wd; }
+    sc += (rng()-0.5)*opt.jitter/wd;
+    return sc;
+  }
+  function candidates(people, s, st, opt, rng) {
+    const out = [], scores = {};
+    people.forEach(p => { if (blockReason(p,s,st,opt)===null) { out.push(p); scores[p.id]=score(p,s,st,opt,rng); } });
+    out.sort((a,b) => scores[a.id]-scores[b.id]);
+    return out;
+  }
+  function staticCount(people, s) {
+    return people.filter(p => p.active && p.quals.includes(s.refId) && !unavailableOn(p,s.epochDay)).length;
+  }
+  function backtrack(people, open, st, opt, rng, nodes) {
+    let chosen=null, chosenCands=null;
+    for (const s of open) { if (s.personId) continue;
+      const cands = candidates(people,s,st,opt,rng);
+      if (!cands.length) return false;
+      if (!chosenCands || cands.length < chosenCands.length) { chosen=s; chosenCands=cands; if (cands.length===1) break; } }
+    if (!chosen) return true;
+    if (++nodes.n > opt.nodeBudget) return false;
+    for (const p of chosenCands) { chosen.personId=p.id; assign(st,p,chosen);
+      if (backtrack(people,open,st,opt,rng,nodes)) return true;
+      unassign(st,p,chosen,open); chosen.personId=null;
+      if (nodes.n > opt.nodeBudget) return false; }
+    return false;
+  }
+  function explain(people, s, st, opt) {
+    const reasons = {}; let qualified = 0;
+    people.forEach(p => { if (!p.active || !p.quals.includes(s.refId)) return; qualified++;
+      const r = blockReason(p,s,st,opt); if (r) reasons[r]=(reasons[r]||0)+1; });
+    if (!qualified) return '無具資格人員';
+    const parts = Object.entries(reasons).map(([r,n]) => n+'人'+r);
+    return parts.length ? parts.join('、') : '人力不足';
+  }
+  function schedule(people, input, opt) {
+    opt = Object.assign({restHours:6,maxPerDay:3,grayRule:true,jitter:0.5,seed:Date.now(),nodeBudget:30000,greedyRounds:40}, opt||{});
+    const slots = input.map(s => Object.assign({}, s));
+    slots.sort((a,b) => a.epochDay-b.epochDay || a.startMin-b.startMin || String(a.refName).localeCompare(String(b.refName)));
+    const byId = {}; people.forEach(p => byId[p.id]=p);
+    const base = newState(people), open = [];
+    slots.forEach(s => { if (s.locked && s.personId && byId[s.personId]) assign(base, byId[s.personId], s);
+      else { s.personId=null; open.push(s); } });
+    const rng = mulberry32(opt.seed);
+    let st = cloneState(base, people);
+    const ok = backtrack(people, open, st, opt, rng, {n:0});
+    if (!ok) {
+      let bestMissing=null, bestAssign=null;
+      for (let round=0; round<opt.greedyRounds; round++) {
+        const gst = cloneState(base, people);
+        const order = open.slice();
+        for (let i=order.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+        order.sort((a,b) => staticCount(people,a)-staticCount(people,b));
+        const assignMap = new Map(), missing = [];
+        order.forEach(s => { const c = candidates(people,s,gst,opt,rng);
+          if (!c.length) missing.push(s); else { s.personId=c[0].id; assign(gst,c[0],s); assignMap.set(s,c[0].id); } });
+        open.forEach(s => s.personId=null);
+        if (!bestMissing || missing.length < bestMissing.length) { bestMissing=missing; bestAssign=assignMap; if (!missing.length) break; }
+      }
+      st = cloneState(base, people);
+      bestAssign.forEach((pid,s) => { s.personId=pid; assign(st, byId[pid], s); });
+    }
+    const missing = [];
+    slots.forEach(s => { if (!s.personId) { s.missingReason = explain(people,s,st,opt); missing.push(s); } });
+    return { slots, missing, complete: missing.length===0 };
+  }
+  function validateManual(people, all, target, personId, opt) {
+    opt = Object.assign({restHours:6,maxPerDay:3,grayRule:true,jitter:0.5}, opt||{});
+    const p = people.find(x => x.id===personId); if (!p) return [];
+    const byId = {}; people.forEach(x => byId[x.id]=x);
+    const st = newState(people);
+    all.forEach(s => { if (s!==target && s.personId && byId[s.personId]) assign(st, byId[s.personId], s); });
+    const r = blockReason(p, target, st, opt);
+    return r ? [r] : [];
+  }
+  return { schedule, validateManual, unavailableOn };
+})();
+
+/* ---------- 班次產生 / 排班 ---------- */
+function dutyBuildSlots(dateStr) {
+  const epoch = dutyEpochDay(dateStr), slots = [];
+  DUTY_POSTS.forEach(post => post.shifts.forEach(([h,dur]) => {
+    const startMin = h*60, endMin = (h+dur)*60;
+    slots.push({ date: dateStr, epochDay: epoch, kind:'post', refId: post.id, refName: post.name,
+      label: dutyShiftLabel(startMin,endMin), startMin, endMin, gray: dutyIsGray(startMin),
+      locked:false, personId:null, missingReason:null });
+  }));
+  return slots;
+}
+function dutySchedulerPeople(rangeDates) {
+  const rangeSet = new Set(rangeDates), base = {}, baseGrayDays = {}, baseIntervals = {}, outsideDates = new Set();
+  Object.keys(DUTY.schedule).forEach(ds => {
+    if (rangeSet.has(ds)) return; outsideDates.add(ds);
+    const epoch = dutyEpochDay(ds);
+    (DUTY.schedule[ds]||[]).forEach(s => { if (!s.personId) return;
+      base[s.personId] = base[s.personId] || [0,0]; base[s.personId][0]++;
+      if (s.gray) { base[s.personId][1]++; (baseGrayDays[s.personId]=baseGrayDays[s.personId]||new Set()).add(epoch); }
+      if (s.kind==='post') (baseIntervals[s.personId]=baseIntervals[s.personId]||[]).push([epoch*1440+s.startMin, epoch*1440+s.endMin]);
+    });
+  });
+  return dutyPeople().map(p => {
+    const unavail = (DUTY.unavail[p.name]||[]).map(r => [dutyEpochDay(r[0]), dutyEpochDay(r[1])]);
+    const person = { id:p.name, name:p.name, active: !DUTY.inactive[p.name], quals: dutyQualsOf(p.name),
+      unavailable: unavail, baseTotal:(base[p.name]||[0,0])[0], baseGray:(base[p.name]||[0,0])[1],
+      baseGrayDays:[...(baseGrayDays[p.name]||[])], baseIntervals: baseIntervals[p.name]||[], workDays:1 };
+    let wd = 0;
+    outsideDates.forEach(ds => { if (!DutyScheduler.unavailableOn(person, dutyEpochDay(ds))) wd++; });
+    rangeDates.forEach(ds => { if (!DutyScheduler.unavailableOn(person, dutyEpochDay(ds))) wd++; });
+    person.workDays = Math.max(1, wd);
+    return person;
+  });
+}
+function dutyGenerate() {
+  if (!DUTY) loadDuty();
+  const startEl = document.getElementById('duty-start'), daysEl = document.getElementById('duty-days');
+  const start = (startEl && startEl.value) || DUTY.rangeStart || getLocalDateStr();
+  const days = Math.max(1, Math.min(62, parseInt(daysEl && daysEl.value, 10) || DUTY.rangeDays || 7));
+  DUTY.rangeStart = start; DUTY.rangeDays = days;
+  const rangeDates = Array.from({length:days}, (_,i) => dutyAddDays(start,i));
+  if (!dutyPeople().length) { showToast('⚠️ 名冊是空的，請先在「設定」加人員'); return; }
+  // 保留鎖定格
+  const lockedMap = {};
+  rangeDates.forEach(ds => (DUTY.schedule[ds]||[]).forEach(s => {
+    if (s.locked && s.personId) lockedMap[ds+'|'+s.refId+'|'+s.startMin] = s.personId;
+  }));
+  let slots = [];
+  rangeDates.forEach(ds => { slots = slots.concat(dutyBuildSlots(ds)); });
+  slots.forEach(s => { const pid = lockedMap[s.date+'|'+s.refId+'|'+s.startMin];
+    if (pid) { s.locked = true; s.personId = pid; } });
+  const people = dutySchedulerPeople(rangeDates);
+  const r = DutyScheduler.schedule(people, slots, Object.assign({}, DUTY.settings));
+  rangeDates.forEach(ds => DUTY.schedule[ds] = []);
+  r.slots.forEach(s => DUTY.schedule[s.date].push(
+    { kind:s.kind, refId:s.refId, refName:s.refName, label:s.label, startMin:s.startMin, endMin:s.endMin,
+      gray:s.gray, locked:!!s.locked, personId:s.personId||null, missingReason:s.missingReason||null }));
+  saveDuty(); renderDuty();
+  showToast(r.complete ? '✅ 排班完成，全部排滿' : '⚠️ 排班完成，但有 ' + r.missing.length + ' 班缺人（紅字標示原因）');
+}
+
+/* ---------- LINE 匯出（沿用 whistle 格式） ---------- */
+function dutyLineTime(min) { const h = Math.floor(min/60); return h===24 ? '2400' : String(h%24).padStart(2,'0')+'00'; }
+function dutyLineText() {
+  const WEEK = ['日','一','二','三','四','五','六'];
+  const start = DUTY.rangeStart || getLocalDateStr(), days = DUTY.rangeDays || 7;
+  let out = '', first = true;
+  for (let d=0; d<days; d++) {
+    const ds = dutyAddDays(start,d), slots = DUTY.schedule[ds];
+    if (!slots || !slots.length) continue;
+    if (!first) out += '————————————\n'; first = false;
+    const cur = new Date(dutyEpochDay(ds)*86400000), nxt = new Date((dutyEpochDay(ds)+1)*86400000);
+    out += (cur.getUTCMonth()+1)+'/'+cur.getUTCDate()+'-'+(nxt.getUTCMonth()+1)+'/'+nxt.getUTCDate()
+         + '['+WEEK[cur.getUTCDay()]+'跨'+WEEK[nxt.getUTCDay()]+']\n';
+    let firstSection = true;
+    DUTY_POSTS.forEach(post => {
+      const mine = slots.filter(s => s.refId===post.id).sort((a,b)=>a.startMin-b.startMin);
+      if (!mine.length) return;
+      if (!firstSection) out += '\n'; firstSection = false;
+      out += post.short + '\n';
+      mine.forEach(s => { out += dutyLineTime(s.startMin)+'-'+dutyLineTime(s.endMin)+'：'
+        + (s.personId || '⚠缺人') + '\n'; });
+    });
+  }
+  return out ? out.trim() : '（此範圍尚無排班，請先自動排班）';
+}
+function dutyCopyLine() {
+  const txt = dutyLineText();
+  const ta = document.getElementById('duty-line-preview');
+  if (ta) { ta.value = txt; ta.style.display = 'block'; }
+  if (typeof copyTextSafe === 'function') copyTextSafe(txt, '✅ LINE 班表已複製');
+  else if (navigator.clipboard) navigator.clipboard.writeText(txt);
+}
+function dutyPreviewLine() {
+  const ta = document.getElementById('duty-line-preview');
+  if (ta) { ta.value = dutyLineText(); ta.style.display = ta.style.display==='none' ? 'block' : 'none'; }
+}
+
+/* ---------- 統計 ---------- */
+function dutyStats() {
+  const dates = Object.keys(DUTY.schedule).filter(ds => (DUTY.schedule[ds]||[]).length);
+  return dutyPeople().map(p => {
+    let total=0, gray=0; const perPost = { ag:0, dk:0 };
+    dates.forEach(ds => (DUTY.schedule[ds]||[]).forEach(s => { if (s.personId!==p.name) return;
+      total++; if (s.gray) gray++; if (perPost[s.refId]!==undefined) perPost[s.refId]++; }));
+    const unavail = (DUTY.unavail[p.name]||[]).map(r => [dutyEpochDay(r[0]), dutyEpochDay(r[1])]);
+    const wd = dates.filter(ds => { const e=dutyEpochDay(ds); return !unavail.some(r=>e>=r[0]&&e<=r[1]); }).length;
+    return { name:p.name, label:p.label, total, gray, ag:perPost.ag, dk:perPost.dk, workDays:wd,
+      fair: wd? total/wd : 0, grayFair: wd? gray/wd : 0 };
+  });
+}
+
+/* ---------- 人工換人（鎖定） ---------- */
+let dutyEditTarget = null; // {date, idx}
+function dutyEditSlot(date, idx) {
+  dutyEditTarget = { date, idx };
+  const s = DUTY.schedule[date][idx];
+  document.getElementById('duty-modal-title').textContent =
+    date + ' ' + s.label + ' ' + s.refName + (s.locked ? '（已鎖定）' : '');
+  const sel = document.getElementById('duty-modal-select');
+  sel.innerHTML = '<option value="">（清除此格）</option>' + dutyPeople()
+    .filter(p => !DUTY.inactive[p.name])
+    .map(p => '<option value="'+dutyEsc(p.name)+'"'+(s.personId===p.name?' selected':'')+'>'
+      + dutyEsc(p.name) + '（'+p.label+'）'
+      + (dutyQualsOf(p.name).includes(s.refId) ? '' : '（無資格）') + '</option>').join('');
+  document.getElementById('duty-modal-unlock').style.display = s.locked ? '' : 'none';
+  document.getElementById('duty-modal').classList.add('show');
+}
+function dutyCloseModal() { document.getElementById('duty-modal').classList.remove('show'); dutyEditTarget=null; }
+function dutyConfirmEdit() {
+  if (!dutyEditTarget) return;
+  const { date, idx } = dutyEditTarget;
+  const s = DUTY.schedule[date][idx];
+  const pid = document.getElementById('duty-modal-select').value || null;
+  if (pid) {
+    const all = [];
+    Object.keys(DUTY.schedule).forEach(ds => (DUTY.schedule[ds]||[]).forEach(o =>
+      all.push(Object.assign({date:ds, epochDay:dutyEpochDay(ds)}, o))));
+    const target = all.find(o => o.date===date && o.refId===s.refId && o.startMin===s.startMin);
+    const people = dutySchedulerPeople([date]);
+    const warn = DutyScheduler.validateManual(people, all, target, pid, DUTY.settings);
+    if (warn.length && !confirm('⚠️ ' + pid + ' 排入此格違反：' + warn.join('、') + '\n仍要排入並鎖定嗎？')) return;
+  }
+  s.personId = pid; s.locked = !!pid; s.missingReason = pid ? null : '人工清除';
+  saveDuty(); dutyCloseModal(); renderDuty();
+  showToast(pid ? '🔒 已換人並鎖定，重排不會覆蓋' : '已清除此格');
+}
+function dutyUnlockSlot() {
+  if (!dutyEditTarget) return;
+  const s = DUTY.schedule[dutyEditTarget.date][dutyEditTarget.idx];
+  s.locked = false; saveDuty(); dutyCloseModal(); renderDuty(); showToast('🔓 已解除鎖定');
+}
+
+/* ---------- 資格 / 不可排設定 ---------- */
+function dutyToggleQual(name, refId, on) {
+  const q = new Set(dutyQualsOf(name)); on ? q.add(refId) : q.delete(refId);
+  DUTY.quals[name] = [...q]; saveDuty();
+}
+function dutyToggleInactive(name, on) { if (on) DUTY.inactive[name]=true; else delete DUTY.inactive[name]; saveDuty(); }
+function dutyBulkQuals(mode) {
+  dutyPeople().forEach(p => {
+    if (mode==='both') DUTY.quals[p.name] = ['ag','dk'];
+    else if (mode==='rank') DUTY.quals[p.name] = (p.type==='off'||p.type==='nco') ? ['ag'] : ['dk'];
+  });
+  saveDuty(); renderDuty(); showToast('✅ 資格已套用');
+}
+function dutyAddUnavail() {
+  const name = document.getElementById('duty-unavail-person').value;
+  const from = document.getElementById('duty-unavail-from').value;
+  const to = document.getElementById('duty-unavail-to').value || from;
+  if (!name || !from) { showToast('⚠️ 請選人員與起始日期'); return; }
+  (DUTY.unavail[name] = DUTY.unavail[name] || []).push([from, to < from ? from : to]);
+  saveDuty(); renderDuty(); showToast('✅ 已新增不可排日期');
+}
+function dutyDelUnavail(name, i) { DUTY.unavail[name].splice(i,1); saveDuty(); renderDuty(); }
+function dutySaveSettings() {
+  DUTY.settings.restHours = Math.max(0, parseInt(document.getElementById('duty-set-rest').value,10) || 0);
+  DUTY.settings.maxPerDay = Math.max(1, parseInt(document.getElementById('duty-set-max').value,10) || 3);
+  DUTY.settings.grayRule = document.getElementById('duty-set-gray').checked;
+  DUTY.settings.jitter = Math.max(0, parseFloat(document.getElementById('duty-set-jitter').value) || 0);
+  saveDuty(); showToast('✅ 排哨規則已儲存');
+}
+function dutyAddSamples() {
+  if (!confirm('將範例人員01～12加入點名名冊（士兵）？之後可在設定頁刪除。')) return;
+  for (let i=1;i<=12;i++) { const n='人員'+String(i).padStart(2,'0'); if (!D.s.includes(n)) D.s.push(n); }
+  saveData(); syncDraftFromData(); renderAll(); renderDuty(); showToast('✅ 已加入範例人員');
+}
+
+/* ---------- 畫面 ---------- */
+function renderDuty() {
+  if (!DUTY) loadDuty();
+  const people = dutyPeople();
+  const startEl = document.getElementById('duty-start'), daysEl = document.getElementById('duty-days');
+  if (startEl && !startEl.value) startEl.value = DUTY.rangeStart || getLocalDateStr();
+  if (daysEl && !daysEl.value) daysEl.value = DUTY.rangeDays || 7;
+  // 人力提示
+  const agN = people.filter(p=>!DUTY.inactive[p.name]&&dutyQualsOf(p.name).includes('ag')).length;
+  const dkN = people.filter(p=>!DUTY.inactive[p.name]&&dutyQualsOf(p.name).includes('dk')).length;
+  const hint = document.getElementById('duty-manpower-hint');
+  if (hint) hint.textContent = '目前可排：安全士官 ' + agN + ' 人（建議≥5）、彈庫 ' + dkN
+    + ' 人（建議≥6）；每日 21 班，歇哨 ' + DUTY.settings.restHours + ' 小時、灰色不可連三天。';
+  document.getElementById('duty-sample-row').style.display = people.length ? 'none' : '';
+  // 資格清單
+  document.getElementById('duty-people-list').innerHTML = people.length ? people.map(p => {
+    const q = dutyQualsOf(p.name), un = DUTY.unavail[p.name] || [];
+    return '<div class="duty-person"><div class="duty-person-main"><strong>'+dutyEsc(p.name)+'</strong>'
+      + '<span class="duty-rank">'+p.label+'</span>'
+      + (un.length ? '<span class="duty-unavail-tag">不可排 '+un.map((r,i)=>r[0]+'~'+r[1]
+          +' <a href="#" onclick="dutyDelUnavail(\''+dutyEsc(p.name)+'\','+i+');return false;">✕</a>').join('、')+'</span>' : '')
+      + '</div><label><input type="checkbox" '+(q.includes('ag')?'checked':'')
+      + ' onchange="dutyToggleQual(\''+dutyEsc(p.name)+'\',\'ag\',this.checked)">安官</label>'
+      + '<label><input type="checkbox" '+(q.includes('dk')?'checked':'')
+      + ' onchange="dutyToggleQual(\''+dutyEsc(p.name)+'\',\'dk\',this.checked)">彈庫</label>'
+      + '<label><input type="checkbox" '+(DUTY.inactive[p.name]?'checked':'')
+      + ' onchange="dutyToggleInactive(\''+dutyEsc(p.name)+'\',this.checked)">停用</label></div>';
+  }).join('') : '<p class="section-sub">名冊是空的，請先到「設定」新增人員，或加入範例人員試排。</p>';
+  const sel = document.getElementById('duty-unavail-person');
+  if (sel) sel.innerHTML = people.map(p=>'<option value="'+dutyEsc(p.name)+'">'+dutyEsc(p.name)+'</option>').join('');
+  // 規則設定
+  document.getElementById('duty-set-rest').value = DUTY.settings.restHours;
+  document.getElementById('duty-set-max').value = DUTY.settings.maxPerDay;
+  document.getElementById('duty-set-gray').checked = !!DUTY.settings.grayRule;
+  document.getElementById('duty-set-jitter').value = DUTY.settings.jitter;
+  // 班表
+  const start = (startEl && startEl.value) || DUTY.rangeStart || getLocalDateStr();
+  const days = Math.max(1, parseInt(daysEl && daysEl.value,10) || DUTY.rangeDays || 7);
+  let html = '';
+  for (let d=0; d<days; d++) {
+    const ds = dutyAddDays(start,d), slots = DUTY.schedule[ds];
+    if (!slots || !slots.length) continue;
+    const dt = new Date(dutyEpochDay(ds)*86400000);
+    html += '<div class="card"><h3 class="duty-date">'+ds+'（'+'日一二三四五六'[dt.getUTCDay()]+'跨'
+      + '日一二三四五六'[new Date((dutyEpochDay(ds)+1)*86400000).getUTCDay()]+'）</h3>';
+    DUTY_POSTS.forEach(post => {
+      html += '<div class="duty-post-name">'+post.name+'</div><div class="duty-grid">';
+      slots.forEach((s,idx) => { if (s.refId!==post.id) return;
+        html += '<button type="button" class="duty-slot'+(s.personId?'':' duty-missing')+(s.gray?' duty-gray':'')
+          + '" onclick="dutyEditSlot(\''+ds+'\','+idx+')">'
+          + '<span class="duty-slot-time">'+s.label+(s.locked?' 🔒':'')+'</span>'
+          + '<span class="duty-slot-name">'+(s.personId?dutyEsc(s.personId):'⚠缺人')+'</span>'
+          + (s.personId?'':'<span class="duty-slot-reason">'+dutyEsc(s.missingReason||'')+'</span>')
+          + '</button>'; });
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  document.getElementById('duty-result').innerHTML = html
+    || '<div class="card"><p class="section-sub">此範圍尚無排班。選好起日與天數，按「自動排班」。</p></div>';
+  // 統計
+  const stats = dutyStats();
+  document.getElementById('duty-stats').innerHTML = stats.length
+    ? '<table class="duty-table"><thead><tr><th>姓名</th><th>總班</th><th>安官</th><th>彈庫</th><th>灰色</th><th>公平值</th><th>灰色公平</th></tr></thead><tbody>'
+      + stats.map(s=>'<tr><td>'+dutyEsc(s.name)+'</td><td>'+s.total+'</td><td>'+s.ag+'</td><td>'+s.dk+'</td><td>'
+        +s.gray+'</td><td>'+s.fair.toFixed(2)+'</td><td>'+s.grayFair.toFixed(2)+'</td></tr>').join('')
+      + '</tbody></table><p class="section-sub">公平值＝總班數÷可排天數（已存班表日期扣除不可排）。</p>'
+    : '<p class="section-sub">尚無人員。</p>';
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { DutyScheduler, DUTY_POSTS, dutyBuildSlots, dutyIsGray, dutyShiftLabel };
+}
+
 </script>
+
+<!-- 排哨換人彈窗（v6 新增） -->
+<div id="duty-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="duty-modal-title">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div><h3 id="duty-modal-title" class="modal-title">換人</h3>
+      <div class="modal-subtitle">換人後自動鎖定，重排不會覆蓋</div></div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="dutyCloseModal()">✕</button>
+    </div>
+    <select id="duty-modal-select" class="form-control"></select>
+    <div class="duty-btn-row">
+      <button type="button" class="btn btn-primary" onclick="dutyConfirmEdit()">確認</button>
+      <button type="button" id="duty-modal-unlock" class="btn btn-outline" onclick="dutyUnlockSlot()">🔓 解除鎖定</button>
+      <button type="button" class="btn btn-outline" onclick="dutyCloseModal()">取消</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
