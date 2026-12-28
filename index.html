@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、事故備註、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v6.5（含排哨）</title>
+<title>部隊點名系統 v6.6（含排哨）</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1519,6 +1519,22 @@ textarea.form-control {
 .duty-slot-unit { font-size:.72rem; color:var(--text-muted); }
 .duty-other .duty-slot-unit { font-weight:700; }
 
+/* ===== 四步流程（v6.6） ===== */
+.duty-steps { display:flex; gap:4px; list-style:none; margin:0 0 14px; padding:0; }
+.duty-steps li { flex:1; }
+.duty-step { width:100%; min-height:52px; display:flex; align-items:center; justify-content:center; gap:6px;
+  border:1px solid var(--border); border-radius:var(--radius-sm); background:transparent;
+  color:var(--text-muted); font:inherit; font-weight:600; cursor:pointer; padding:8px 2px; }
+.duty-step-num { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
+  border-radius:50%; border:1.5px solid currentColor; font-size:.85rem; flex:none; }
+.duty-step-current { background:var(--primary-soft); border-color:var(--primary-border); color:var(--primary-text); }
+.duty-step-current .duty-step-num { background:var(--primary-text); border-color:var(--primary-text); color:var(--surface); }
+.duty-step-done { color:var(--primary-text); }
+.duty-panel[hidden] { display:none; }
+.duty-next { width:100%; min-height:56px; margin-top:10px; font-size:1.05rem; font-weight:700; }
+.duty-panel .duty-btn-row .btn { min-height:52px; }
+@media (max-width:400px) { .duty-step { font-size:.92rem; gap:4px; } .duty-step-num { width:22px; height:22px; } }
+
 
 /* ===== v6.4 介面改版：現代簡潔、手機好按 =====
    方向：沉穩實用。暖中性底 + 深軍綠 accent + 語意狀態色，
@@ -2005,36 +2021,66 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
       <button type="button" id="setup-save-btn" class="btn btn-success btn-sm" onclick="saveSetup()">✓ 儲存設定</button>
     </div>
   </section>
-  <!-- 排哨頁（v6 新增，v6.5 簡化：主畫面只留每日操作，進階收起） -->
+  <!-- 排哨頁（v6.6 四步流程：1日期 2指定 3排班 4完成） -->
   <section id="view-duty" class="page-view" aria-label="排哨">
     <div class="card">
-      <div class="section-header"><h2 class="section-title">排哨</h2></div>
-      <div class="duty-controls">
-        <label>起日<input type="date" id="duty-start" class="form-control"></label>
-        <label>天數<input type="number" id="duty-days" class="form-control" min="1" max="62" value="7"></label>
-      </div>
-      <p class="section-sub" id="duty-manpower-hint"></p>
-      <details class="duty-fold">
-        <summary id="duty-absent-summary">不在營 0 人</summary>
-        <div id="duty-absent-list"></div>
-      </details>
-      <button type="button" id="duty-designate-toggle" class="btn btn-outline" onclick="dutyToggleDesignateMode()">指定班次：關</button>
-      <details class="duty-fold">
-        <summary>批次指定</summary>
-        <div class="duty-btn-row duty-batch-row">
-          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('all')">全我單位</button>
-          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('none')">全他單位</button>
-          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('agOnly')">只安官</button>
-          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('dkOnly')">只彈庫</button>
-          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('copyPrev')">複製前一天</button>
+      <ol class="duty-steps" id="duty-steps" aria-label="排哨步驟">
+        <li><button type="button" class="duty-step" data-step="1" onclick="dutyGoStep(1)"><span class="duty-step-num">1</span>日期</button></li>
+        <li><button type="button" class="duty-step" data-step="2" onclick="dutyGoStep(2)"><span class="duty-step-num">2</span>指定</button></li>
+        <li><button type="button" class="duty-step" data-step="3" onclick="dutyGoStep(3)"><span class="duty-step-num">3</span>排班</button></li>
+        <li><button type="button" class="duty-step" data-step="4" onclick="dutyGoStep(4)"><span class="duty-step-num">4</span>完成</button></li>
+      </ol>
+
+      <div class="duty-panel" data-panel="1">
+        <div class="duty-controls">
+          <label>起日<input type="date" id="duty-start" class="form-control" onchange="renderDuty()"></label>
+          <label>天數<input type="number" id="duty-days" class="form-control" min="1" max="62" value="1" onchange="renderDuty()"></label>
         </div>
-      </details>
-      <button type="button" class="btn btn-primary" onclick="dutyGenerate()">自動排班</button>
-      <div class="duty-btn-row">
-        <button type="button" class="btn btn-primary-soft" onclick="dutyCopyLine()">複製 LINE</button>
-        <button type="button" class="btn btn-outline" onclick="dutyPreviewLine()">預覽</button>
+        <details class="duty-fold">
+          <summary id="duty-absent-summary">不在營 0 人</summary>
+          <div id="duty-absent-list"></div>
+        </details>
+        <button type="button" class="btn btn-primary duty-next" onclick="dutyGoStep(2)">下一步</button>
       </div>
-      <textarea id="duty-line-preview" class="form-control duty-line-preview" readonly style="display:none"></textarea>
+
+      <div class="duty-panel" data-panel="2" hidden>
+        <p class="section-sub" id="duty-designate-hint"></p>
+        <button type="button" id="duty-designate-toggle" class="btn btn-outline" style="display:none" onclick="dutyToggleDesignateMode()">指定：開</button>
+        <details class="duty-fold">
+          <summary>批次</summary>
+          <div class="duty-btn-row duty-batch-row">
+            <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('all')">全我單位</button>
+            <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('none')">全他單位</button>
+            <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('agOnly')">只安官</button>
+            <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('dkOnly')">只彈庫</button>
+            <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('copyPrev')">複製前一天</button>
+          </div>
+        </details>
+        <div class="duty-btn-row">
+          <button type="button" class="btn btn-outline" onclick="dutyGoStep(1)">上一步</button>
+          <button type="button" class="btn btn-outline" onclick="dutyGoStep(3)">跳過</button>
+          <button type="button" class="btn btn-primary" onclick="dutyGoStep(3)">下一步</button>
+        </div>
+      </div>
+
+      <div class="duty-panel" data-panel="3" hidden>
+        <p class="section-sub" id="duty-manpower-hint"></p>
+        <button type="button" class="btn btn-primary duty-next" onclick="dutyGenerate()">自動排班</button>
+        <button type="button" class="btn btn-outline duty-next" onclick="dutyGoStep(2)">上一步</button>
+      </div>
+
+      <div class="duty-panel" data-panel="4" hidden>
+        <p class="section-sub" id="duty-missing-hint"></p>
+        <button type="button" class="btn btn-primary duty-next" onclick="dutyCopyLine()">複製 LINE</button>
+        <div class="duty-btn-row">
+          <button type="button" class="btn btn-outline" onclick="dutyPreviewLine()">預覽</button>
+          <button type="button" class="btn btn-outline" onclick="dutyGenerate()">重排</button>
+          <button type="button" class="btn btn-outline" onclick="dutyGoStep(1)">重新開始</button>
+        </div>
+        <p class="section-sub">點格換人</p>
+        <textarea id="duty-line-preview" class="form-control duty-line-preview" readonly style="display:none"></textarea>
+      </div>
+
       <details class="duty-fold">
         <summary>單位輪序</summary>
         <label class="duty-check"><input type="checkbox" id="duty-rot-enabled" checked> 啟用輪序</label>
@@ -4041,7 +4087,7 @@ function dutyDefault() {
            rotation: dutyRotationDefault(),
            settings: { restHours: 6, maxPerDay: 3, grayRule: true, jitter: 0.5, showOtherInLine: true,
                        absentAuto: true, absentUnknown: false },
-           rangeStart: '', rangeDays: 7 };
+           rangeStart: '', rangeDays: 1 };
 }
 function loadDuty() {
   try {
@@ -4475,7 +4521,7 @@ function dutyGenerate() {
   if (!DUTY) loadDuty();
   const startEl = document.getElementById('duty-start'), daysEl = document.getElementById('duty-days');
   const start = (startEl && startEl.value) || DUTY.rangeStart || getLocalDateStr();
-  const days = Math.max(1, Math.min(62, parseInt(daysEl && daysEl.value, 10) || DUTY.rangeDays || 7));
+  const days = Math.max(1, Math.min(62, parseInt(daysEl && daysEl.value, 10) || DUTY.rangeDays || 1));
   DUTY.rangeStart = start; DUTY.rangeDays = days;
   const rangeDates = Array.from({length:days}, (_,i) => dutyAddDays(start,i));
   if (!dutyPeople().length) { showToast('無人員'); return; }
@@ -4506,6 +4552,7 @@ function dutyGenerate() {
         unitName: dutyUnitName(ds, s.refId, s.startMin), otherUnit:!!s.otherUnit };
     });
   });
+  dutyStep = 4; dutyDesignateMode = false;
   saveDuty(); renderDuty();
   const oursCount = slots.filter(s => !s.otherUnit).length;
   const otherCount = slots.length - oursCount;
@@ -4520,7 +4567,7 @@ function dutyGenerate() {
 function dutyLineTime(min) { const h = Math.floor(min/60); return h===24 ? '2400' : String(h%24).padStart(2,'0')+'00'; }
 function dutyLineText() {
   const WEEK = ['日','一','二','三','四','五','六'];
-  const start = DUTY.rangeStart || getLocalDateStr(), days = DUTY.rangeDays || 7;
+  const start = DUTY.rangeStart || getLocalDateStr(), days = DUTY.rangeDays || 1;
   let out = '', first = true;
   for (let d=0; d<days; d++) {
     const ds = dutyAddDays(start,d), slots = DUTY.schedule[ds];
@@ -4573,6 +4620,16 @@ function dutyStats() {
     return { name:p.name, label:p.label, total, gray, ag:perPost.ag, dk:perPost.dk, workDays:wd,
       fair: wd? total/wd : 0, grayFair: wd? gray/wd : 0 };
   });
+}
+
+/* ---------- 四步流程（v6.6）：1日期 2指定 3排班 4完成 ---------- */
+let dutyStep = null; // null=首次進入時依有無班表決定（有班表直接第4步）
+function dutyGoStep(n) {
+  dutyStep = Math.max(1, Math.min(4, n));
+  dutyDesignateMode = dutyStep === 2; // 第2步點格切換我/他單位，其他步點格換人
+  renderDuty();
+  const el = document.getElementById('view-duty');
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
 }
 
 /* ---------- 指定班次操作（v6.1） ---------- */
@@ -4725,7 +4782,7 @@ function renderDuty() {
   const people = dutyPeople();
   const startEl = document.getElementById('duty-start'), daysEl = document.getElementById('duty-days');
   if (startEl && !startEl.value) startEl.value = DUTY.rangeStart || getLocalDateStr();
-  if (daysEl && !daysEl.value) daysEl.value = DUTY.rangeDays || 7;
+  if (daysEl && !daysEl.value) daysEl.value = DUTY.rangeDays || 1;
   // 人力提示（依指定後我單位需排班次計算，不用 21 班全包門檻）
   const agN = people.filter(p=>!DUTY.inactive[p.name]&&dutyQualsOf(p.name).includes('ag')).length;
   const dkN = people.filter(p=>!DUTY.inactive[p.name]&&dutyQualsOf(p.name).includes('dk')).length;
@@ -4743,7 +4800,7 @@ function renderDuty() {
     + ((agOurs && agN < agSug) || (dkOurs && dkN < dkSug) ? '（人力偏少）' : '');
   const modeBtn = document.getElementById('duty-designate-toggle');
   if (modeBtn) {
-    modeBtn.textContent = dutyDesignateMode ? '指定班次：開（點格切換）' : '指定班次：關';
+    modeBtn.textContent = dutyDesignateMode ? '指定：開' : '指定：關';
     modeBtn.classList.toggle('duty-mode-on', dutyDesignateMode);
   }
   const lineOther = document.getElementById('duty-line-other');
@@ -4826,7 +4883,7 @@ function renderDuty() {
   }
   // 班表
   const start = (startEl && startEl.value) || DUTY.rangeStart || getLocalDateStr();
-  const days = Math.max(1, parseInt(daysEl && daysEl.value,10) || DUTY.rangeDays || 7);
+  const days = Math.max(1, parseInt(daysEl && daysEl.value,10) || DUTY.rangeDays || 1);
   let html = '';
   for (let d=0; d<days; d++) {
     const ds = dutyAddDays(start,d);
@@ -4864,6 +4921,35 @@ function renderDuty() {
     html += '</div>';
   }
   document.getElementById('duty-result').innerHTML = html;
+  // 四步流程顯示：首次進入有班表直接第4步，否則第1步
+  if (dutyStep === null) {
+    dutyStep = rangeDates0.some(ds => (DUTY.schedule[ds] || []).length) ? 4 : 1;
+  }
+  document.querySelectorAll('#view-duty .duty-panel').forEach(panel => {
+    panel.hidden = parseInt(panel.dataset.panel, 10) !== dutyStep;
+  });
+  document.querySelectorAll('#duty-steps .duty-step').forEach(btn => {
+    const n = parseInt(btn.dataset.step, 10);
+    btn.classList.toggle('duty-step-current', n === dutyStep);
+    btn.classList.toggle('duty-step-done', n < dutyStep);
+    if (n === dutyStep) btn.setAttribute('aria-current', 'step');
+    else btn.removeAttribute('aria-current');
+    const num = btn.querySelector('.duty-step-num');
+    if (num) num.textContent = n < dutyStep ? '✓' : String(n);
+  });
+  const resultEl = document.getElementById('duty-result');
+  if (resultEl) resultEl.style.display = (dutyStep === 2 || dutyStep === 4) ? '' : 'none';
+  const desHint = document.getElementById('duty-designate-hint');
+  if (desHint) desHint.textContent = '我 ' + (agOurs + dkOurs) + ' 班・他 ' + otherCount + ' 班';
+  const missHint = document.getElementById('duty-missing-hint');
+  if (missHint) {
+    let miss = 0, hasAny = false;
+    rangeDates0.forEach(ds => (DUTY.schedule[ds] || []).forEach(sl => {
+      hasAny = true;
+      if (dutyIsOurs(ds, sl.refId, sl.startMin) && !sl.personId) miss++;
+    }));
+    missHint.textContent = !hasAny ? '' : miss ? '缺 ' + miss + ' 班' : '排滿';
+  }
   // 統計
   const stats = dutyStats();
   document.getElementById('duty-stats').innerHTML = stats.length
