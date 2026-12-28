@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、事故備註、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v6.3（含排哨）</title>
+<title>部隊點名系統 v6.5（含排哨）</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1519,6 +1519,261 @@ textarea.form-control {
 .duty-slot-unit { font-size:.72rem; color:var(--text-muted); }
 .duty-other .duty-slot-unit { font-weight:700; }
 
+
+/* ===== v6.4 介面改版：現代簡潔、手機好按 =====
+   方向：沉穩實用。暖中性底 + 深軍綠 accent + 語意狀態色，
+   扁平表面（無漸層/玻璃/重陰影）、大點擊區、長名不裁切。 */
+:root {
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --surface-subtle: #eef0ec;
+  --surface-hover: #e6eae4;
+  --text: #1a201c;
+  --text-secondary: #3f4a43;
+  --text-muted: #5b675f;
+  --border: #d9ded6;
+  --border-strong: #b9c2b6;
+  --primary: #1b5e4b;
+  --primary-soft: #e3efe9;
+  --primary-border: #a9cbbd;
+  --primary-text: #144a3b;
+  --success: #1e7a46;
+  --success-soft: #e6f3ea;
+  --success-border: #a9d3b8;
+  --success-text: #166534;
+  --warning: #b45309;
+  --warning-soft: #fdf3e3;
+  --warning-border: #ecc98f;
+  --warning-text: #92400e;
+  --danger: #b42318;
+  --danger-soft: #fdf0ef;
+  --danger-border: #f0b8b3;
+  --danger-text: #912018;
+  --hero-bg: var(--surface);
+  --hero-grad: var(--surface);
+  --shadow-sm: none;
+  --shadow-md: 0 2px 8px rgba(26, 32, 28, 0.10);
+  --shadow-lg: 0 12px 32px rgba(26, 32, 28, 0.22);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --nav-height: 72px;
+  --accent: var(--primary);
+  --accent-soft: var(--primary-soft);
+  --focus-ring: #2f8a6d;
+}
+[data-theme="dark"] {
+  --bg: #141816;
+  --surface: #1e2421;
+  --surface-subtle: #262e2a;
+  --surface-hover: #2e3833;
+  --text: #eef2ee;
+  --text-secondary: #c9d4cb;
+  --text-muted: #a3b3a7;
+  --border: #333d37;
+  --border-strong: #4a574f;
+  --primary: #3d9c7c;
+  --primary-soft: rgba(61, 156, 124, 0.18);
+  --primary-border: rgba(61, 156, 124, 0.45);
+  --primary-text: #8fd3ba;
+  --success: #4cc07c;
+  --success-soft: rgba(76, 192, 124, 0.16);
+  --success-border: rgba(76, 192, 124, 0.42);
+  --success-text: #8fe0ae;
+  --warning: #e8a33d;
+  --warning-soft: rgba(232, 163, 61, 0.16);
+  --warning-border: rgba(232, 163, 61, 0.42);
+  --warning-text: #f5c67c;
+  --danger: #f0766a;
+  --danger-soft: rgba(240, 118, 106, 0.16);
+  --danger-border: rgba(240, 118, 106, 0.42);
+  --danger-text: #ffb3ab;
+  --btn-success-bg: #1e7a46;
+  --hero-bg: var(--surface);
+  --hero-grad: var(--surface);
+  --shadow-sm: none;
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --focus-ring: #5cb894;
+}
+
+html, body { overflow-x: hidden; }
+body { line-height: 1.5; }
+.page-view { padding: 16px 14px 28px; }
+.card { border-radius: var(--radius-md); padding: 16px; box-shadow: none; margin-bottom: 14px; }
+.section-title { font-size: 1.06rem; letter-spacing: 0.01em; }
+.section-sub { font-size: 0.84rem; line-height: 1.6; color: var(--text-muted); }
+.section-header { margin-bottom: 10px; }
+
+/* 按鈕與表單：點擊區 48px 以上，字級 16px 防 iOS 自動放大 */
+.btn { min-height: 52px; padding: 12px 16px; border-radius: var(--radius-sm); font-size: 0.98rem; box-shadow: none; }
+.btn-primary, .btn-success { box-shadow: none; }
+.btn-sm { min-height: 44px; padding: 8px 12px; font-size: 0.88rem; }
+.icon-btn { width: 44px; height: 44px; border-radius: var(--radius-sm); }
+.form-control { min-height: 52px; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 16px; }
+textarea.form-control { line-height: 1.6; }
+.btn:focus-visible, .icon-btn:focus-visible, .nav-item:focus-visible, .stat-tile:focus-visible,
+.ft-btn:focus-visible, .seg-btn:focus-visible, .st-tab:focus-visible, .duty-slot:focus-visible,
+.mini-stat-btn:focus-visible, .opt-btn:focus-visible, .preset-chip:focus-visible {
+  outline: 3px solid var(--focus-ring); outline-offset: 2px;
+}
+.form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
+
+/* 總覽 hero：扁平表面，不用漸層 */
+.hero { background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-left: 4px solid var(--accent); border-radius: var(--radius-md);
+  padding: 16px; box-shadow: none; margin-bottom: 14px; }
+.hero-unit { font-size: 1.18rem; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.hero-date { color: var(--text-muted); opacity: 1; font-size: 0.84rem; }
+.hero-time { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.hero-theme-btn { width: 48px; height: 48px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong); background: var(--surface-subtle); color: var(--text); font-size: 0.82rem; font-weight: 700; }
+.hero-progress-label { color: var(--text-secondary); opacity: 1; font-size: 0.82rem; }
+.hero-progress-track { height: 8px; background: var(--surface-subtle); }
+.hero-progress-fill { background: var(--success); }
+
+.stats-grid { gap: 8px; margin-bottom: 14px; }
+.stat-tile { border-radius: var(--radius-md); padding: 14px 4px; box-shadow: none; min-height: 76px; }
+.stat-label { font-size: 0.8rem; }
+.stat-value { font-size: 1.55rem; }
+.home-quick-row { gap: 10px; margin-bottom: 14px; }
+.segmented { border-radius: var(--radius-sm); padding: 4px; margin-bottom: 12px; }
+.seg-btn { min-height: 48px; border-radius: 6px; font-size: 0.94rem; }
+.seg-btn.active { color: var(--primary-text); box-shadow: none; border: 1px solid var(--border); }
+.data-table { font-size: 0.92rem; }
+.data-table th, .data-table td { padding: 11px 4px; }
+.accident-group { border-radius: var(--radius-sm); }
+.accident-group summary { padding: 14px; min-height: 52px; }
+.accident-person-chip { padding: 6px 10px; font-size: 0.84rem; overflow-wrap: anywhere; }
+.report-actions { gap: 10px; }
+
+/* 點名頁 */
+.mini-stats { gap: 8px; }
+.mini-stat-btn { min-height: 60px; padding: 9px 6px; border-radius: var(--radius-sm); font-size: 0.8rem; }
+.mini-stat-btn b { font-size: 1.2rem; }
+.search-wrap .form-control { min-height: 52px; height: 52px; font-size: 16px; padding-left: 14px; }
+.search-icon { display: none; }
+.search-clear { width: 44px; height: 44px; }
+.quick-present-btn { min-height: 52px; font-size: 0.92rem; }
+.ft-btn { min-height: 44px; padding: 8px 14px; font-size: 0.88rem; }
+.filter-subrow { font-size: 0.8rem; }
+.reset-filter-link { min-height: 44px; font-size: 0.84rem; }
+.sep-row { margin: 12px 2px 4px; font-size: 0.84rem; }
+.sep-title { overflow-wrap: anywhere; }
+.sep-action { min-height: 44px; padding: 8px 12px; font-size: 0.8rem; }
+.r-card { min-height: 66px; border-radius: var(--radius-md); }
+.rc-person { min-height: 66px; padding: 12px 6px 12px 14px; }
+.rc-main { flex-wrap: wrap; }
+.rc-name { font-size: 1.02rem; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.rc-note { font-size: 0.82rem; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.rc-rank-badge { font-size: 0.74rem; padding: 3px 7px; white-space: nowrap; }
+.status-btn { min-height: 52px; min-width: 92px; max-width: 128px; padding: 8px 10px;
+  border-radius: var(--radius-sm); font-size: 0.88rem; white-space: normal; overflow: visible;
+  text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
+.empty-state { border-radius: var(--radius-md); padding: 36px 18px; }
+
+/* 紀錄 / 設定 */
+.his-item { border-radius: var(--radius-md); padding: 14px; box-shadow: none; }
+.his-item-title, .his-item-unit { overflow-wrap: anywhere; }
+.his-item-btns { flex-wrap: wrap; }
+.his-item-btns .btn { min-height: 48px; }
+.tip-box { border-radius: var(--radius-md); font-size: 0.86rem; }
+.field-label { font-size: 0.88rem; }
+.st-tab { min-height: 48px; font-size: 0.86rem; white-space: normal; overflow-wrap: anywhere; }
+.group-card { border-radius: var(--radius-md); }
+.group-head { min-height: 56px; padding: 10px 12px; }
+.group-title { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.person-row { min-height: 56px; padding: 6px 6px 6px 14px; }
+.person-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.group-add, .new-group-btn { min-height: 48px; border-radius: var(--radius-sm); }
+.pop-menu { border-radius: var(--radius-md); }
+.pop-menu button { min-height: 48px; padding: 12px; font-size: 0.92rem; }
+.batch-box { border-radius: var(--radius-md); }
+.batch-box summary { min-height: 44px; display: flex; align-items: center; }
+.reason-chip { padding: 8px 12px; font-size: 0.84rem; }
+.setup-save-dock { border-radius: var(--radius-md); }
+.setup-save-dock .btn { min-height: 48px; }
+
+/* 彈窗 / Toast */
+.modal-overlay { backdrop-filter: none; }
+.modal-box { border-radius: var(--radius-lg); padding: 20px; }
+.opt-btn { min-height: 52px; border-radius: var(--radius-sm); font-size: 0.94rem; overflow-wrap: anywhere; }
+.preset-chip { min-height: 44px; padding: 8px 12px; font-size: 0.84rem; }
+.lock-row { min-height: 56px; border-radius: var(--radius-sm); }
+.toast { border-radius: var(--radius-md); padding: 12px 16px; font-size: 0.92rem; }
+.toast-undo { min-height: 44px; padding: 8px 14px; }
+
+/* 底部導覽：SVG 圖示 + 文字標籤，整格可按 */
+.bottom-nav { box-shadow: none; }
+.nav-item { font-size: 0.8rem; gap: 4px; padding: 8px 2px; min-height: var(--nav-height); }
+.nav-icon { display: inline-flex; line-height: 0; }
+.nav-icon svg { width: 24px; height: 24px; }
+.nav-item.active { color: var(--primary-text); }
+.nav-item.active .nav-icon { transform: none; }
+.nav-item.active::before { background: var(--accent); height: 3px; }
+
+/* 排哨頁 */
+.duty-controls { gap: 10px; margin: 12px 0; }
+.duty-controls label { flex: 1 1 140px; font-size: 0.88rem; gap: 6px; }
+.duty-btn-row { gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+.duty-btn-row .btn { flex: 1 1 140px; }
+.duty-batch-row .btn { flex: 1 1 30%; min-height: 52px; }
+.duty-subhead { margin: 22px 0 6px; font-size: 1rem; }
+.duty-check { min-height: 52px; gap: 10px; margin: 6px 0; font-size: 0.96rem; align-items: center; }
+.duty-date { font-size: 1.06rem; overflow-wrap: anywhere; }
+.duty-day-count { display: block; margin: 2px 0 0; font-size: 0.84rem; }
+.duty-post-name { margin: 16px 0 8px; font-size: 0.98rem; }
+.duty-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.duty-slot { min-height: 82px; padding: 12px 8px; border-radius: var(--radius-sm);
+  background: var(--surface); gap: 3px; overflow-wrap: anywhere; }
+.duty-slot-time { font-size: 0.84rem; font-weight: 600; }
+.duty-slot-unit { font-size: 0.76rem; font-weight: 700; color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; background: var(--surface-subtle); }
+.duty-slot-name { font-size: 1rem; word-break: normal; overflow-wrap: anywhere; }
+.duty-gray { border-color: var(--primary-border); background: var(--primary-soft); }
+.duty-missing { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger-text); }
+.duty-slot-reason { font-size: 0.78rem; color: var(--danger-text); }
+.duty-other { border-style: dashed; background: var(--surface-subtle); color: var(--text-muted); opacity: 1; }
+.duty-person { padding: 12px 0; gap: 12px; }
+.duty-person-main { flex: 1 1 150px; overflow-wrap: anywhere; }
+.duty-person label { min-height: 48px; font-size: 0.94rem; gap: 6px; }
+.duty-absent-day { padding: 8px 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+.duty-table { font-size: 0.9rem; }
+.duty-table th, .duty-table td { padding: 10px 3px; }
+.duty-table td:first-child { overflow-wrap: anywhere; }
+#duty-designate-toggle.duty-mode-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+[data-theme="dark"] #duty-designate-toggle.duty-mode-on { color: #0e1512; }
+
+@media (max-width: 390px) {
+  .page-view { padding: 14px 12px 24px; }
+  .card { padding: 14px; }
+  .stats-grid { gap: 6px; }
+  .stat-value { font-size: 1.4rem; }
+  .duty-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .status-btn { min-width: 84px; }
+  .home-quick-row { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ===== v6.5 簡化：少字、進階收起 ===== */
+.tip-box:empty, .status-filter-label:empty { display: none; }
+.duty-fold { border-top: 1px solid var(--border); margin-top: 12px; }
+.duty-fold > summary { min-height: 52px; display: flex; align-items: center;
+  font-weight: 700; font-size: 0.98rem; cursor: pointer; list-style: none;
+  padding: 6px 2px; color: var(--text); }
+.duty-fold > summary::-webkit-details-marker { display: none; }
+.duty-fold > summary::after { content: "＋"; margin-left: auto; color: var(--text-muted); font-weight: 700; }
+.duty-fold[open] > summary::after { content: "－"; }
+.duty-fold > summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.duty-fold-card { border-top: none; margin-top: 0; }
+#view-duty .card > .btn { width: 100%; margin-top: 12px; }
+#duty-manpower-hint { margin: 4px 0 0; }
+#duty-absent-list { padding-bottom: 6px; }
+.section-header { margin-bottom: 6px; }
+
 </style>
 </head>
 <body>
@@ -1534,12 +1789,12 @@ textarea.form-control {
         </div>
         <div class="hero-right">
           <div id="dash-time" class="hero-time">--:--</div>
-          <button type="button" id="theme-toggle-btn" class="hero-theme-btn" onclick="toggleTheme()" aria-label="切換深色模式" title="切換深色模式">🌙</button>
+          <button type="button" id="theme-toggle-btn" class="hero-theme-btn" onclick="toggleTheme()" aria-label="切換深色模式" title="切換深色模式">深色</button>
         </div>
       </div>
       <div class="hero-progress">
         <div class="hero-progress-label">
-          <span>點名完成度</span>
+          <span>完成度</span>
           <span id="dash-progress-text">0%（0 / 0）</span>
         </div>
         <div class="hero-progress-track">
@@ -1568,13 +1823,13 @@ textarea.form-control {
     </div>
 
     <div class="home-quick-row">
-      <button type="button" class="btn btn-success" onclick="markSmart()">⚡ 餘員全到</button>
-      <button type="button" class="btn btn-primary-soft" onclick="switchTab('roster')">📝 進入點名</button>
+      <button type="button" class="btn btn-success" onclick="markSmart()">餘員全到</button>
+      <button type="button" class="btn btn-primary-soft" onclick="switchTab('roster')">點名</button>
     </div>
 
     <div class="segmented" role="tablist">
       <button type="button" class="seg-btn active" role="tab" onclick="switchDashboardPanel('rank', this)">階級統計</button>
-      <button type="button" class="seg-btn" role="tab" onclick="switchDashboardPanel('detail', this)">點名／事故明細</button>
+      <button type="button" class="seg-btn" role="tab" onclick="switchDashboardPanel('detail', this)">明細</button>
     </div>
 
     <div id="dash-panel-rank" class="dash-panel active">
@@ -1593,8 +1848,8 @@ textarea.form-control {
     </div>
 
     <div class="report-actions">
-      <button type="button" class="btn btn-primary-soft" onclick="openReportModal(false)">📋 值星回報</button>
-      <button type="button" class="btn btn-primary-soft" onclick="openReportModal(true)">📋 營士督回報</button>
+      <button type="button" class="btn btn-primary-soft" onclick="openReportModal(false)">值星回報</button>
+      <button type="button" class="btn btn-primary-soft" onclick="openReportModal(true)">營士督回報</button>
     </div>
   </section>
 
@@ -1618,11 +1873,11 @@ textarea.form-control {
 
       <div class="search-row">
         <div class="search-wrap">
-          <span class="search-icon" aria-hidden="true">🔍</span>
+          <span class="search-icon" aria-hidden="true"></span>
           <input type="text" id="search-input" class="form-control" placeholder="搜尋姓名或備註..." oninput="onSearchInput()">
           <button type="button" id="search-clear-btn" class="search-clear" onclick="clearSearch()" aria-label="清除搜尋">✕</button>
         </div>
-        <button type="button" class="btn btn-success-soft quick-present-btn" onclick="markSmart()">⚡ 餘員全到</button>
+        <button type="button" class="btn btn-success-soft quick-present-btn" onclick="markSmart()">餘員全到</button>
       </div>
 
       <div class="chip-scroll" id="rank-filter-bar">
@@ -1634,7 +1889,7 @@ textarea.form-control {
       </div>
 
       <div class="filter-subrow">
-        <span id="roster-hint" class="status-filter-label">點卡片切換實到・點右側按鈕選事故</span>
+        <span id="roster-hint" class="status-filter-label"></span>
         <button type="button" id="clear-filters-btn" class="reset-filter-link" style="display:none" onclick="resetRosterFilters()">清除篩選</button>
       </div>
     </div>
@@ -1646,19 +1901,19 @@ textarea.form-control {
   <section id="view-history" class="page-view" aria-label="歷史紀錄">
     <div class="card">
       <div class="section-header">
-        <h2 class="section-title">📅 儲存／讀取紀錄</h2>
+        <h2 class="section-title">紀錄</h2>
       </div>
       <div class="his-form-row">
         <input type="date" id="his-date" class="form-control" aria-label="紀錄日期">
         <select id="his-period" class="form-control" aria-label="紀錄時段">
-          <option value="am">☀️ 上午</option>
-          <option value="pm">⛅ 下午</option>
-          <option value="night">🌙 夜間</option>
+          <option value="am">上午</option>
+          <option value="pm">下午</option>
+          <option value="night">夜間</option>
         </select>
       </div>
       <div class="his-actions-row">
-        <button type="button" class="btn btn-success-soft" onclick="saveHis()">📥 存入此時段</button>
-        <button type="button" class="btn btn-primary-soft" onclick="loadHisBySelector()">📤 讀取此時段</button>
+        <button type="button" class="btn btn-success-soft" onclick="saveHis()">存入</button>
+        <button type="button" class="btn btn-primary-soft" onclick="loadHisBySelector()">讀取</button>
       </div>
     </div>
 
@@ -1669,7 +1924,7 @@ textarea.form-control {
     <div id="his-list" class="his-list"></div>
 
     <div class="tip-box">
-      💡 歷史紀錄儲存在此裝置的瀏覽器中。清除瀏覽器資料或更換手機前，建議先到「設定」下載 JSON 備份檔。
+      
     </div>
   </section>
 
@@ -1683,10 +1938,10 @@ textarea.form-control {
     <div class="card">
       <div class="setting-row">
         <div>
-          <div style="font-size:0.92rem;font-weight:700">夜間深色模式</div>
-          <div class="section-sub">晚點名時降低螢幕亮度刺眼感</div>
+          <div style="font-size:0.92rem;font-weight:700">深色模式</div>
+          
         </div>
-        <label class="switch" aria-label="切換夜間深色模式">
+        <label class="switch" aria-label="切換深色模式">
           <input type="checkbox" id="setup-theme-switch" onchange="toggleTheme(this.checked)">
           <span class="switch-slider"></span>
         </label>
@@ -1696,8 +1951,8 @@ textarea.form-control {
     <div class="card">
       <div class="section-header">
         <div>
-          <h2 class="section-title">👥 人員與事故原因</h2>
-          <div class="section-sub">變更完成後請記得點選下方「儲存設定」</div>
+          <h2 class="section-title">人員</h2>
+          
         </div>
       </div>
 
@@ -1714,7 +1969,7 @@ textarea.form-control {
       <div id="edit-sol" class="setup-editor"><div id="people-sol"></div></div>
       <div id="edit-tra" class="setup-editor"><div id="people-tra"></div></div>
       <div id="edit-rs" class="setup-editor">
-        <p class="section-sub" style="margin:0 0 8px">以逗號分隔事故原因，將顯示於點名狀態選單與統計表（會自動去除前後空白與重複項目）。</p>
+        <p class="section-sub" style="margin:0 0 8px">逗號分隔</p>
         <textarea id="in-rs" class="form-control" oninput="onReasonsInput()"></textarea>
         <div id="reason-preview" class="reason-chips"></div>
       </div>
@@ -1722,133 +1977,132 @@ textarea.form-control {
 
     <div class="card">
       <div class="section-header">
-        <h2 class="section-title">💾 備份與還原</h2>
+        <h2 class="section-title">備份</h2>
       </div>
       <div class="backup-grid">
-        <button type="button" class="btn btn-primary-soft" onclick="exportBackupFile()">⬇ 下載備份檔</button>
-        <button type="button" class="btn btn-primary-soft" onclick="triggerImportFile()">⬆ 匯入備份檔</button>
-        <button type="button" class="btn btn-outline" onclick="exportBackupText()">📋 複製備份碼</button>
-        <button type="button" class="btn btn-outline" onclick="openImportTextModal()">📝 貼上備份碼</button>
+        <button type="button" class="btn btn-primary-soft" onclick="exportBackupFile()">⬇ 下載備份</button>
+        <button type="button" class="btn btn-primary-soft" onclick="triggerImportFile()">⬆ 匯入備份</button>
+        <button type="button" class="btn btn-outline" onclick="exportBackupText()">複製備份碼</button>
+        <button type="button" class="btn btn-outline" onclick="openImportTextModal()">貼上備份碼</button>
       </div>
       <input type="file" id="import-file-input" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
     </div>
 
     <div class="card danger-card">
       <div class="section-header" style="margin-bottom:4px">
-        <h2 class="section-title">⚠️ 重置今日點名狀態</h2>
+        <h2 class="section-title">重置今日</h2>
       </div>
-      <div class="section-sub">不會刪除人員名單與歷史紀錄，並支援即時撤銷。</div>
+      
       <div class="danger-actions">
-        <button type="button" class="btn btn-warning-soft" onclick="resetUnlockedOnly()">🔒 保留鎖定人員，重置其餘狀態</button>
-        <button type="button" class="btn btn-danger-soft" onclick="openResetConfirmModal()">🗑 全部清空重置</button>
+        <button type="button" class="btn btn-warning-soft" onclick="resetUnlockedOnly()">保留鎖定重置</button>
+        <button type="button" class="btn btn-danger-soft" onclick="openResetConfirmModal()">全部清空</button>
       </div>
     </div>
 
     <div id="setup-save-dock" class="setup-save-dock" role="status">
-      <span id="setup-save-hint">尚有未儲存變更</span>
+      <span id="setup-save-hint">未儲存</span>
       <button type="button" class="btn btn-outline btn-sm" onclick="discardSetupChanges()">捨棄</button>
       <button type="button" id="setup-save-btn" class="btn btn-success btn-sm" onclick="saveSetup()">✓ 儲存設定</button>
     </div>
   </section>
-  <!-- 排哨頁（v6 新增） -->
+  <!-- 排哨頁（v6 新增，v6.5 簡化：主畫面只留每日操作，進階收起） -->
   <section id="view-duty" class="page-view" aria-label="排哨">
     <div class="card">
-      <div class="section-header"><h2 class="section-title">🛡️ 自動排勤務／衛哨</h2></div>
-      <p class="section-sub">安全士官 9 班＋彈庫 12 班（偶數班），每班 1 人，勤務日 22:00 起算。
-      歇哨 6 小時、灰色時段（00–06、12–14）不可連續三天、依公平值輪替。人員與點名共用同一份名冊。</p>
+      <div class="section-header"><h2 class="section-title">排哨</h2></div>
       <div class="duty-controls">
         <label>起日<input type="date" id="duty-start" class="form-control"></label>
         <label>天數<input type="number" id="duty-days" class="form-control" min="1" max="62" value="7"></label>
       </div>
       <p class="section-sub" id="duty-manpower-hint"></p>
-      <h3 class="duty-subhead">🚫 不在營自動排除（依點名事故）</h3>
-      <p class="section-sub">當天點名為休假、受訓、公差、住院等不在營事故的人，自動排班不會排他；
-      衛哨、安官、戰情是營內勤務，不排除。勤務日用當天點名狀態判斷；
-      未來日期還沒有點名紀錄時不排除任何人（可用下方不可排日期手動補）。</p>
-      <div id="duty-absent-list"></div>
-      <h3 class="duty-subhead">🔄 安全士官單位輪序</h3>
-      <p class="section-sub">安全士官 9 班由各單位依序連續輪替（不分日夜，彈庫不受影響）。
-      填「我單位」後，只排輪到我單位的安官班，其他單位的安官班自動免排；
-      我單位留空則只標示單位、不影響排班。輪序被打亂時改基準點校正。</p>
-      <label class="duty-check"><input type="checkbox" id="duty-rot-enabled" checked> 啟用單位輪序</label>
-      <div class="duty-controls">
-        <label>單位順序（頓號/逗號分隔）<input type="text" id="duty-rot-units" class="form-control" placeholder="步一連、步二連、步三連、步四連、戰支連"></label>
-        <label>我單位（自己填）<input type="text" id="duty-rot-my-unit" class="form-control" list="duty-rot-unit-list" placeholder="例：步一連（留空只標示）"></label>
-        <datalist id="duty-rot-unit-list"></datalist>
-      </div>
-      <div class="duty-controls">
-        <label>基準日期（班次開始的日曆日）<input type="date" id="duty-rot-anchor-date" class="form-control"></label>
-        <label>基準班次<select id="duty-rot-anchor-shift" class="form-control">
-          <option value="1320">22-24</option>
-          <option value="1440">24-02</option>
-          <option value="1560">02-04</option>
-          <option value="1680">04-06</option>
-          <option value="1800">06-08</option>
-          <option value="1920">08-12</option>
-          <option value="2160">12-14</option>
-          <option value="2280">14-18</option>
-          <option value="2520">18-22</option>
-        </select></label>
-        <label>基準單位<select id="duty-rot-anchor-unit" class="form-control"></select></label>
-      </div>
-      <p class="section-sub" id="duty-rot-hint"></p>
-      <button type="button" class="btn btn-success" onclick="dutySaveRotation()">✓ 儲存輪序設定</button>
-      <h3 class="duty-subhead">🎯 指定班次（跟別單位輪站時用）</h3>
-      <p class="section-sub">開啟指定模式後，點下方班次格切換「我單位需排／他單位免排」；
-      他單位格不會排人、不算缺人。手動指定優先於單位輪序（臨時代站可切回我單位），
-      格子上會標「手動指定」。批次按鈕套用到上方選的區間每一天。</p>
-      <button type="button" id="duty-designate-toggle" class="btn btn-outline" onclick="dutyToggleDesignateMode()">🎯 指定班次模式：關閉</button>
-      <div class="duty-btn-row duty-batch-row">
-        <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('all')">全是我單位</button>
-        <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('none')">全是他單位</button>
-        <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('agOnly')">只排安官</button>
-        <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('dkOnly')">只排彈庫</button>
-        <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('copyPrev')">複製前一天指定</button>
-      </div>
-      <button type="button" class="btn btn-primary" onclick="dutyGenerate()">⚡ 自動排班</button>
+      <details class="duty-fold">
+        <summary id="duty-absent-summary">不在營 0 人</summary>
+        <div id="duty-absent-list"></div>
+      </details>
+      <button type="button" id="duty-designate-toggle" class="btn btn-outline" onclick="dutyToggleDesignateMode()">指定班次：關</button>
+      <details class="duty-fold">
+        <summary>批次指定</summary>
+        <div class="duty-btn-row duty-batch-row">
+          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('all')">全我單位</button>
+          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('none')">全他單位</button>
+          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('agOnly')">只安官</button>
+          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('dkOnly')">只彈庫</button>
+          <button type="button" class="btn btn-outline" onclick="dutyDesignateBatch('copyPrev')">複製前一天</button>
+        </div>
+      </details>
+      <button type="button" class="btn btn-primary" onclick="dutyGenerate()">自動排班</button>
       <div class="duty-btn-row">
-        <button type="button" class="btn btn-primary-soft" onclick="dutyCopyLine()">📋 複製 LINE 班表</button>
-        <button type="button" class="btn btn-outline" onclick="dutyPreviewLine()">👀 預覽</button>
+        <button type="button" class="btn btn-primary-soft" onclick="dutyCopyLine()">複製 LINE</button>
+        <button type="button" class="btn btn-outline" onclick="dutyPreviewLine()">預覽</button>
       </div>
-      <label class="duty-check"><input type="checkbox" id="duty-line-other" checked onchange="dutyToggleLineOther(this.checked)"> LINE 班表顯示他單位班次</label>
       <textarea id="duty-line-preview" class="form-control duty-line-preview" readonly style="display:none"></textarea>
-      <p class="section-sub">指定模式關閉時，點任一格可手動換人，換過自動鎖定 🔒，重排不會覆蓋；缺人會紅字標示原因，他單位格為灰色。</p>
+      <details class="duty-fold">
+        <summary>單位輪序</summary>
+        <label class="duty-check"><input type="checkbox" id="duty-rot-enabled" checked> 啟用輪序</label>
+        <div class="duty-controls">
+          <label>單位順序<input type="text" id="duty-rot-units" class="form-control" placeholder="步一連、步二連、步三連、步四連、戰支連"></label>
+          <label>我單位<input type="text" id="duty-rot-my-unit" class="form-control" list="duty-rot-unit-list" placeholder="留空只標示"></label>
+          <datalist id="duty-rot-unit-list"></datalist>
+        </div>
+        <div class="duty-controls">
+          <label>基準日期<input type="date" id="duty-rot-anchor-date" class="form-control"></label>
+          <label>基準班次<select id="duty-rot-anchor-shift" class="form-control">
+            <option value="1320">22-24</option>
+            <option value="1440">24-02</option>
+            <option value="1560">02-04</option>
+            <option value="1680">04-06</option>
+            <option value="1800">06-08</option>
+            <option value="1920">08-12</option>
+            <option value="2160">12-14</option>
+            <option value="2280">14-18</option>
+            <option value="2520">18-22</option>
+          </select></label>
+          <label>基準單位<select id="duty-rot-anchor-unit" class="form-control"></select></label>
+        </div>
+        <p class="section-sub" id="duty-rot-hint"></p>
+        <button type="button" class="btn btn-success" onclick="dutySaveRotation()">儲存輪序</button>
+      </details>
     </div>
     <div id="duty-result"></div>
     <div class="card">
-      <div class="section-header"><h2 class="section-title">👥 資格與不可排日期</h2></div>
-      <p class="section-sub">名冊來自點名設定，未勾選資格者不會被排入該哨。未設定者預設兩哨皆可。</p>
-      <div class="duty-btn-row">
-        <button type="button" class="btn btn-outline" onclick="dutyBulkQuals('both')">全員兩哨皆可</button>
-        <button type="button" class="btn btn-outline" onclick="dutyBulkQuals('rank')">軍官/士官→安官、士兵/訓員→彈庫</button>
-      </div>
-      <div id="duty-sample-row" style="display:none">
-        <button type="button" class="btn btn-primary-soft" onclick="dutyAddSamples()">＋ 加入範例人員01～12 試排</button>
-      </div>
-      <div id="duty-people-list"></div>
-      <h3 class="duty-subhead">新增不可排日期（休假／公差）</h3>
-      <div class="duty-controls">
-        <label>人員<select id="duty-unavail-person" class="form-control"></select></label>
-        <label>起<input type="date" id="duty-unavail-from" class="form-control"></label>
-        <label>迄<input type="date" id="duty-unavail-to" class="form-control"></label>
-      </div>
-      <button type="button" class="btn btn-outline" onclick="dutyAddUnavail()">＋ 新增不可排區間</button>
+      <details class="duty-fold duty-fold-card">
+        <summary>資格</summary>
+        <div class="duty-btn-row">
+          <button type="button" class="btn btn-outline" onclick="dutyBulkQuals('both')">全員兩哨</button>
+          <button type="button" class="btn btn-outline" onclick="dutyBulkQuals('rank')">依階級分</button>
+        </div>
+        <div id="duty-sample-row" style="display:none">
+          <button type="button" class="btn btn-primary-soft" onclick="dutyAddSamples()">加入範例人員</button>
+        </div>
+        <div id="duty-people-list"></div>
+        <h3 class="duty-subhead">不可排日期</h3>
+        <div class="duty-controls">
+          <label>人員<select id="duty-unavail-person" class="form-control"></select></label>
+          <label>起<input type="date" id="duty-unavail-from" class="form-control"></label>
+          <label>迄<input type="date" id="duty-unavail-to" class="form-control"></label>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="dutyAddUnavail()">新增</button>
+      </details>
     </div>
     <div class="card">
-      <div class="section-header"><h2 class="section-title">📊 排哨統計</h2></div>
-      <div id="duty-stats"></div>
+      <details class="duty-fold duty-fold-card">
+        <summary>統計</summary>
+        <div id="duty-stats"></div>
+      </details>
     </div>
     <div class="card">
-      <div class="section-header"><h2 class="section-title">⚙️ 排哨規則</h2></div>
-      <div class="duty-controls">
-        <label>歇哨時數<input type="number" id="duty-set-rest" class="form-control" min="0" max="24"></label>
-        <label>每日班數上限<input type="number" id="duty-set-max" class="form-control" min="1" max="9"></label>
-        <label>隨機擾動（節）<input type="number" id="duty-set-jitter" class="form-control" min="0" max="2" step="0.1"></label>
-      </div>
-      <label class="duty-check"><input type="checkbox" id="duty-set-gray"> 灰色時段（00–06、12–14）不可連續三天</label>
-      <label class="duty-check"><input type="checkbox" id="duty-set-absent-auto" checked> 依點名事故自動排除不在營人員（休假/受訓/公差/住院等）</label>
-      <label class="duty-check"><input type="checkbox" id="duty-set-absent-unknown"> 其他自訂事故原因也視為不在營（衛哨/安官/戰情/勤務類除外）</label>
-      <button type="button" class="btn btn-success" onclick="dutySaveSettings()">✓ 儲存規則</button>
+      <details class="duty-fold duty-fold-card">
+        <summary>規則</summary>
+        <div class="duty-controls">
+          <label>歇哨時數<input type="number" id="duty-set-rest" class="form-control" min="0" max="24"></label>
+          <label>每日上限<input type="number" id="duty-set-max" class="form-control" min="1" max="9"></label>
+          <label>隨機擾動<input type="number" id="duty-set-jitter" class="form-control" min="0" max="2" step="0.1"></label>
+        </div>
+        <label class="duty-check"><input type="checkbox" id="duty-set-gray"> 灰色不可連三天</label>
+        <label class="duty-check"><input type="checkbox" id="duty-set-absent-auto" checked> 不在營自動排除</label>
+        <label class="duty-check"><input type="checkbox" id="duty-set-absent-unknown"> 自訂事故也算不在營</label>
+        <label class="duty-check"><input type="checkbox" id="duty-line-other" checked onchange="dutyToggleLineOther(this.checked)"> LINE 顯示他單位</label>
+        <button type="button" class="btn btn-success" onclick="dutySaveSettings()">儲存規則</button>
+      </details>
     </div>
   </section>
 </main>
@@ -1857,24 +2111,24 @@ textarea.form-control {
 <nav class="bottom-nav" aria-label="主導覽列">
   <div class="bottom-nav-inner">
     <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
-      <span class="nav-icon" aria-hidden="true">🏠</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span>
       <span>總覽</span>
     </button>
     <button type="button" class="nav-item" data-tab="roster" onclick="switchTab('roster')">
-      <span class="nav-icon" aria-hidden="true">📝</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9.5 4.5h5"/><path d="M9 11l2 2 4-4"/><path d="M9 17h6"/></svg></span>
       <span>點名</span>
       <span id="nav-pending-badge" class="nav-badge"></span>
     </button>
     <button type="button" class="nav-item" data-tab="duty" onclick="switchTab('duty')">
-      <span class="nav-icon" aria-hidden="true">🛡️</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span>
       <span>排哨</span>
     </button>
     <button type="button" class="nav-item" data-tab="history" onclick="switchTab('history')">
-      <span class="nav-icon" aria-hidden="true">📅</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16"/><path d="M8 4v4M16 4v4"/></svg></span>
       <span>紀錄</span>
     </button>
     <button type="button" class="nav-item" data-tab="setup" onclick="switchTab('setup')">
-      <span class="nav-icon" aria-hidden="true">⚙️</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>
       <span>設定</span>
       <span id="nav-dirty-dot" class="nav-dot"></span>
     </button>
@@ -1906,13 +2160,13 @@ textarea.form-control {
     <div class="opt-grid" id="m-opts"></div>
 
     <div class="lock-row">
-      <label for="m-lock" style="cursor:pointer">🔒 鎖定此員狀態（不被餘員全到／保留重置覆蓋）</label>
+      <label for="m-lock" style="cursor:pointer">鎖定</label>
       <input type="checkbox" id="m-lock" style="width:18px;height:18px;accent-color:var(--primary)">
     </div>
 
     <div class="modal-footer-grid">
       <button type="button" class="btn btn-outline" onclick="setSt(null)">清除狀態</button>
-      <button type="button" class="btn btn-primary" onclick="saveCurrentNoteAndLock()">儲存備註／鎖定</button>
+      <button type="button" class="btn btn-primary" onclick="saveCurrentNoteAndLock()">儲存</button>
     </div>
   </div>
 </div>
@@ -1961,7 +2215,7 @@ textarea.form-control {
     <textarea id="report-preview-text" class="form-control report-preview-text" aria-label="回報內容預覽"></textarea>
     <div class="modal-footer-grid">
       <button type="button" class="btn btn-outline" id="report-share-btn" onclick="shareReport()">↗ 分享</button>
-      <button type="button" class="btn btn-primary" onclick="copyReportPreview()">📋 複製文字</button>
+      <button type="button" class="btn btn-primary" onclick="copyReportPreview()">複製文字</button>
     </div>
   </div>
 </div>
@@ -1973,7 +2227,7 @@ textarea.form-control {
       <h3 id="import-modal-title" class="modal-title">貼上備份碼還原</h3>
       <button type="button" class="icon-btn" onclick="closeImportModal()" aria-label="關閉">✕</button>
     </div>
-    <p class="section-sub" style="margin:0 0 8px">貼上先前複製的備份 JSON 文字，還原後將覆蓋目前資料與歷史紀錄。</p>
+    <p class="section-sub" style="margin:0 0 8px">將覆蓋目前資料</p>
     <textarea id="import-text-area" class="form-control" style="min-height:130px;font-family:monospace;font-size:0.8rem" placeholder='{"cur":...,"his":...}'></textarea>
     <div class="modal-footer-grid" style="margin-top:12px">
       <button type="button" class="btn btn-outline" onclick="closeImportModal()">取消</button>
@@ -1989,7 +2243,7 @@ textarea.form-control {
       <h3 id="reset-modal-title" class="modal-title" style="color:var(--danger-text)">清空今日點名狀態？</h3>
       <button type="button" class="icon-btn" onclick="closeResetModal()" aria-label="關閉">✕</button>
     </div>
-    <p class="section-sub" style="margin:0 0 12px;line-height:1.5">此動作會清除所有人員（包含已鎖定者）的今日狀態、備註與鎖定標記。不會刪除人員名單與歷史紀錄。</p>
+    <p class="section-sub" style="margin:0 0 12px;line-height:1.5">清除今日狀態？</p>
     <div class="modal-footer-grid">
       <button type="button" class="btn btn-outline" onclick="closeResetModal()">取消</button>
       <button type="button" class="btn btn-danger-soft" onclick="confirmFullReset()">確認全部清空</button>
@@ -2008,7 +2262,7 @@ const K_DATA = 'army_v3_data';
 const K_HIS = 'army_v3_his';
 const K_THEME = 'army_v3_theme';
 const DEFAULT_REASONS = '休假,外宿,補休,衛哨,安官,戰情,公差,受訓,支援,轉診,住院,隔離,洽公';
-const PERIOD_LABELS = { am: '☀️ 上午', pm: '⛅ 下午', night: '🌙 夜間' };
+const PERIOD_LABELS = { am: '上午', pm: '下午', night: '夜間' };
 const RANK_ORDER = ['off', 'nco', 'sol', 'tra'];
 const RANK_CONFIG = {
   off: { key: 'o', label: '軍官', short: '官' },
@@ -2195,9 +2449,9 @@ function initTheme() {
 }
 function applyTheme(dark) {
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  document.getElementById('theme-toggle-btn').textContent = dark ? '☀️' : '🌙';
+  document.getElementById('theme-toggle-btn').textContent = dark ? '淺色' : '深色';
   document.getElementById('setup-theme-switch').checked = dark;
-  document.getElementById('meta-theme-color').setAttribute('content', dark ? '#0f172a' : '#1d4ed8');
+  document.getElementById('meta-theme-color').setAttribute('content', dark ? '#141816' : '#f3f4f1');
 }
 function toggleTheme(forceDark) {
   const current = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -2222,7 +2476,7 @@ function loadData() {
   } catch (err) {
     console.error('Failed to parse saved data:', err);
     D = createEmptyData();
-    showToast('⚠️ 本機資料讀取異常，已載入預設狀態');
+    showToast('本機資料讀取異常，已載入預設狀態');
   }
   syncDraftFromData();
   renderAll();
@@ -2232,7 +2486,7 @@ function saveData() {
   try {
     localStorage.setItem(K_DATA, JSON.stringify(D));
   } catch (err) {
-    showToast('⚠️ 儲存失敗，請確認瀏覽器空間');
+    showToast('儲存失敗，請確認瀏覽器空間');
   }
 }
 
@@ -2265,7 +2519,7 @@ function switchTab(id) {
   if (id === 'history') renderHisList();
   if (id === 'duty') renderDuty();
   if (id === 'setup') {
-    // 若尚有未儲存變更，保留草稿不覆蓋
+    // 若未儲存，保留草稿不覆蓋
     if (!setupDirty) syncDraftFromData();
     renderSetupView();
   }
@@ -2390,7 +2644,7 @@ function renderDashboard() {
   );
   tbody.appendChild(totalTr);
 
-  // 點名／事故明細
+  // 明細
   renderDetailPanel();
 }
 
@@ -2502,7 +2756,7 @@ function renderDetailPanel() {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'accident-person-chip';
-        chip.textContent = name + (D.nt[name] ? `（${D.nt[name]}）` : '') + (D.lck[name] ? ' 🔒' : '');
+        chip.textContent = name + (D.nt[name] ? `（${D.nt[name]}）` : '') + (D.lck[name] ? '（鎖定）' : '');
         chip.onclick = () => openModal(name);
         row.appendChild(chip);
       });
@@ -2581,10 +2835,10 @@ function renderRoster() {
   document.getElementById('clear-filters-btn').style.display = hasFilter ? 'inline-block' : 'none';
 
   const statusTextMap = {
-    all: '點卡片切換實到・點右側按鈕選事故',
-    p: '篩選中：僅顯示實到人員',
-    e: '篩選中：僅顯示請假／勤務人員',
-    u: '篩選中：僅顯示待點名人員'
+    all: '',
+    p: '實到',
+    e: '請假／勤務',
+    u: '待點名'
   };
   document.getElementById('roster-hint').textContent = statusTextMap[curStatusFilter];
 
@@ -2594,11 +2848,11 @@ function renderRoster() {
   if (st.total === 0) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.innerHTML = '<div class="empty-state-icon">👥</div><p>尚未建立人員名單</p>';
+    empty.innerHTML = '<div class="empty-state-icon"></div><p>無人員</p>';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn btn-primary';
-    btn.textContent = '前往設定新增人員';
+    btn.textContent = '新增人員';
     btn.onclick = () => switchTab('setup');
     empty.appendChild(btn);
     grid.appendChild(empty);
@@ -2703,7 +2957,7 @@ function renderRoster() {
         if (D.lck[name]) {
           const lockEl = document.createElement('span');
           lockEl.className = 'rc-lock';
-          lockEl.textContent = '🔒';
+          lockEl.textContent = '鎖定';
           lockEl.title = '已鎖定';
           main.appendChild(lockEl);
         }
@@ -2712,7 +2966,7 @@ function renderRoster() {
         if (D.nt[name]) {
           const noteEl = document.createElement('div');
           noteEl.className = 'rc-note';
-          noteEl.textContent = '📝 ' + D.nt[name];
+          noteEl.textContent = '' + D.nt[name];
           person.appendChild(noteEl);
         }
 
@@ -2734,7 +2988,7 @@ function renderRoster() {
   if (renderedCount === 0) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.innerHTML = '<div class="empty-state-icon">🔎</div><p>沒有符合條件的人員</p>';
+    empty.innerHTML = '<div class="empty-state-icon"></div><p>沒有符合條件的人員</p>';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn btn-primary-soft';
@@ -2793,7 +3047,7 @@ function markSmart() {
   if (count > 0) {
     saveData();
     renderAll();
-    showToast(`⚡ 已將 ${count} 位待點名標記為實到`, true);
+    showToast(`已將 ${count} 位待點名標記為實到`, true);
   } else {
     undoSnapshot = null;
     showToast('目前沒有待點名人員');
@@ -3010,7 +3264,7 @@ function refreshReportPreview() {
 
   const warnEl = document.getElementById('report-modal-warn');
   if (pending > 0) {
-    warnEl.textContent = `⚠️ 尚有 ${pending} 人未到，建議確認後再回報`;
+    warnEl.textContent = `尚有 ${pending} 人未到，建議確認後再回報`;
     warnEl.style.color = 'var(--warning-text)';
   } else {
     warnEl.textContent = curReportSourceData ? '來源：歷史紀錄' : '全員已處理完成';
@@ -3046,10 +3300,10 @@ async function copyReportPreview() {
   const txt = document.getElementById('report-preview-text').value;
   const ok = await copyTextSafe(txt);
   if (ok) {
-    showToast('📋 已複製回報文字');
+    showToast('已複製回報文字');
     closeReportModal();
   } else {
-    showToast('⚠️ 複製失敗，請長按文字手動複製');
+    showToast('複製失敗，請長按文字手動複製');
   }
 }
 
@@ -3098,7 +3352,7 @@ function saveHis() {
   h[key] = JSON.parse(JSON.stringify(D));
   setHis(h);
   renderHisList();
-  showToast(`✅ 已存入 ${formatHisKey(key)}`);
+  showToast(`已存入 ${formatHisKey(key)}`);
 }
 function loadHisBySelector() {
   const d = document.getElementById('his-date').value;
@@ -3116,7 +3370,7 @@ function loadHisByKey(key) {
   saveData();
   syncDraftFromData();
   renderAll();
-  showToast(`📤 已載入 ${formatHisKey(key)}`);
+  showToast(`已載入 ${formatHisKey(key)}`);
   switchTab('home');
 }
 function delHis(key) {
@@ -3137,7 +3391,7 @@ function renderHisList() {
   if (!keys.length) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.innerHTML = '<div class="empty-state-icon">🗂️</div><p>尚無歷史紀錄，可從上方存入目前點名狀態</p>';
+    empty.innerHTML = '<div class="empty-state-icon"></div><p>尚無歷史紀錄，可從上方存入目前點名狀態</p>';
     listEl.appendChild(empty);
     return;
   }
@@ -3488,7 +3742,7 @@ function checkDuplicateWarn() {
   const counts = countAllDraftNames();
   const isDup = counts[val] && val !== editingOriginalName;
   if (isDup) {
-    warn.textContent = '⚠️ 名單中已有相同姓名，可能會造成點名狀態衝突';
+    warn.textContent = '名單中已有相同姓名，可能會造成點名狀態衝突';
     warn.style.display = 'block';
   } else {
     warn.style.display = 'none';
@@ -3649,16 +3903,16 @@ function saveSetup() {
   syncDraftFromData();
   renderSetupView();
   renderAll();
-  showToast('✅ 設定已儲存');
+  showToast('設定已儲存');
 }
 
-/* ========== 備份與還原 ========== */
+/* ========== 備份 ========== */
 function getBackupPayload() {
   return JSON.stringify({ cur: D, his: getHis(), duty: (DUTY || loadDuty()) }, null, 2);
 }
 async function exportBackupText() {
   const ok = await copyTextSafe(JSON.stringify({ cur: D, his: getHis() }));
-  showToast(ok ? '📋 已複製備份碼' : '⚠️ 複製失敗，請改用「下載備份檔」');
+  showToast(ok ? '已複製備份碼' : '複製失敗，請改用「下載備份」');
 }
 function exportBackupFile() {
   const blob = new Blob([getBackupPayload()], { type: 'application/json;charset=utf-8' });
@@ -3720,10 +3974,10 @@ function applyBackupJson(raw) {
     renderSetupView();
     renderAll();
     renderHisList();
-    showToast('✅ 備份已成功還原');
+    showToast('備份已成功還原');
     return true;
   } catch (err) {
-    showToast('⚠️ 備份格式無法讀取，請確認內容完整');
+    showToast('備份格式無法讀取，請確認內容完整');
     return false;
   }
 }
@@ -3743,7 +3997,7 @@ function resetUnlockedOnly() {
   });
   saveData();
   renderAll();
-  showToast(`🔒 已保留鎖定人員，重置 ${toClear.length} 位狀態`, true);
+  showToast(`已保留鎖定人員，重置 ${toClear.length} 位狀態`, true);
 }
 function openResetConfirmModal() {
   document.getElementById('reset-modal').classList.add('show');
@@ -3760,7 +4014,7 @@ function confirmFullReset() {
   saveData();
   closeResetModal();
   renderAll();
-  showToast('🔄 已清空今日點名狀態', true);
+  showToast('已清空今日點名狀態', true);
 }
 /* ========== 排勤務／衛哨（v6 新增） ==========
    排班邏輯移植自 APK 版 Scheduler（同一套規則）：
@@ -4003,7 +4257,7 @@ function dutyAbsentInfo(dates) {
 }
 function saveDuty() {
   try { localStorage.setItem(K_DUTY, JSON.stringify(DUTY)); }
-  catch (_) { if (typeof showToast === 'function') showToast('⚠️ 排哨資料儲存失敗'); }
+  catch (_) { if (typeof showToast === 'function') showToast('排哨資料儲存失敗'); }
 }
 function dutyPeople() {
   // 與點名共用名冊；同名只取第一位（原設定頁已有重複檢查）
@@ -4224,7 +4478,7 @@ function dutyGenerate() {
   const days = Math.max(1, Math.min(62, parseInt(daysEl && daysEl.value, 10) || DUTY.rangeDays || 7));
   DUTY.rangeStart = start; DUTY.rangeDays = days;
   const rangeDates = Array.from({length:days}, (_,i) => dutyAddDays(start,i));
-  if (!dutyPeople().length) { showToast('⚠️ 名冊是空的，請先在「設定」加人員'); return; }
+  if (!dutyPeople().length) { showToast('無人員'); return; }
   // 保留鎖定格（他單位格不保留，免排；鎖定的人當天不在營也取消鎖定）
   const absentInfo = dutyAbsentInfo(rangeDates);
   const lockedMap = {};
@@ -4257,11 +4511,9 @@ function dutyGenerate() {
   const otherCount = slots.length - oursCount;
   const absentCount = Object.values(absentInfo)
     .reduce((n, m) => n + Object.keys(m).length, 0);
-  showToast((r.complete
-    ? '✅ 排班完成，我單位 ' + oursCount + ' 班全部排滿' + (otherCount ? '（他單位 ' + otherCount + ' 班免排）' : '')
-    : '⚠️ 排班完成，但我單位有 ' + r.missing.length + ' 班缺人（紅字標示原因）')
-    + (absentCount ? '；不在營排除 ' + absentCount + ' 人次' : '')
-    + (droppedAbsentLocks ? '；' + droppedAbsentLocks + ' 格鎖定因不在營已取消' : ''));
+  showToast(r.complete ? '排滿 ' + oursCount + ' 班'
+    : '缺 ' + r.missing.length + ' 班'
+    + (droppedAbsentLocks ? '；取消鎖定 ' + droppedAbsentLocks + ' 格' : ''));
 }
 
 /* ---------- LINE 匯出（沿用 whistle 格式） ---------- */
@@ -4289,7 +4541,7 @@ function dutyLineText() {
       mine.forEach(s => { const other = !dutyIsOurs(ds, s.refId, s.startMin);
         out += dutyLineTime(s.startMin)+'-'+dutyLineTime(s.endMin)+'：'
         + (other ? (dutyUnitName(ds, s.refId, s.startMin) || '他單位')
-                 : (s.personId || '⚠缺人')) + '\n'; });
+                 : (s.personId || '缺人')) + '\n'; });
     });
   }
   return out ? out.trim() : '（此範圍尚無排班，請先自動排班）';
@@ -4298,7 +4550,7 @@ function dutyCopyLine() {
   const txt = dutyLineText();
   const ta = document.getElementById('duty-line-preview');
   if (ta) { ta.value = txt; ta.style.display = 'block'; }
-  if (typeof copyTextSafe === 'function') copyTextSafe(txt, '✅ LINE 班表已複製');
+  if (typeof copyTextSafe === 'function') copyTextSafe(txt, 'LINE 班表已複製');
   else if (navigator.clipboard) navigator.clipboard.writeText(txt);
 }
 function dutyPreviewLine() {
@@ -4328,9 +4580,7 @@ let dutyDesignateMode = false;
 function dutyToggleDesignateMode() {
   dutyDesignateMode = !dutyDesignateMode;
   renderDuty();
-  showToast(dutyDesignateMode
-    ? '🎯 指定班次模式：點格子切換我單位／他單位'
-    : '指定班次模式已關閉，點格子恢復換人');
+  showToast(dutyDesignateMode ? '點格切換我／他單位' : '點格換人');
 }
 function dutyToggleDesignated(date, refId, startMin) {
   const ours = dutyIsOurs(date, refId, startMin);
@@ -4346,10 +4596,8 @@ function dutyDesignateBatch(mode) {
     (ds, refId, startMin) => dutyRotationAutoOurs(ds, refId, startMin, DUTY.rotation));
   dutySyncDesignatedToSchedule(dates);
   saveDuty(); renderDuty();
-  const label = { all:'全部改為我單位需排', none:'全部改為他單位免排',
-    agOnly:'只排安官（彈庫他單位）', dkOnly:'只排彈庫（安官他單位）',
-    copyPrev:'已複製前一天指定到區間每一天' }[mode] || '已套用';
-  showToast('🎯 ' + label + '（' + dates.length + ' 天），記得重新自動排班');
+  const label = { all:'全我單位', none:'全他單位', agOnly:'只安官', dkOnly:'只彈庫', copyPrev:'已複製' }[mode] || '已套用';
+  showToast(label + '，請重排');
 }
 function dutyToggleLineOther(on) {
   DUTY.settings.showOtherInLine = !!on; saveDuty();
@@ -4362,8 +4610,8 @@ function dutySaveRotation() {
   const anchorShift = parseInt(document.getElementById('duty-rot-anchor-shift').value, 10);
   let anchorUnit = document.getElementById('duty-rot-anchor-unit').value;
   const myUnit = document.getElementById('duty-rot-my-unit').value.trim();
-  if (!units.length) { showToast('⚠️ 單位名單不能空白'); return; }
-  if (!anchorDate || dutyAgShiftIndex(anchorShift) < 0) { showToast('⚠️ 請選基準日期與基準班次'); return; }
+  if (!units.length) { showToast('單位不可空白'); return; }
+  if (!anchorDate || dutyAgShiftIndex(anchorShift) < 0) { showToast('請選基準'); return; }
   if (!units.includes(anchorUnit)) anchorUnit = units[0];
   DUTY.rotation = {
     enabled: document.getElementById('duty-rot-enabled').checked,
@@ -4372,15 +4620,13 @@ function dutySaveRotation() {
   // 輪序變更後同步所有已存班表（新變免排的格清人/解鎖，切回需排的待重排）
   dutySyncDesignatedToSchedule(Object.keys(DUTY.schedule));
   saveDuty(); renderDuty();
-  showToast(myUnit && units.includes(myUnit)
-    ? '✅ 輪序已儲存：我單位「' + myUnit + '」，只排輪到我單位的安官班，記得重新自動排班'
-    : '✅ 輪序已儲存（我單位未填或不在名單，只標示單位、不影響排班）');
+  showToast('輪序已儲存，請重排');
 }
 function dutySlotClick(date, refId, startMin) {
   if (dutyDesignateMode) { dutyToggleDesignated(date, refId, startMin); return; }
   const slots = DUTY.schedule[date] || [];
   const idx = slots.findIndex(s => s.refId === refId && s.startMin === startMin);
-  if (idx < 0) { showToast('請先按「自動排班」，或開啟指定班次模式先指定班次'); return; }
+  if (idx < 0) { showToast('請先排班或指定'); return; }
   dutyEditSlot(date, idx);
 }
 
@@ -4391,7 +4637,7 @@ function dutyEditSlot(date, idx) {
   if (!s0) return;
   if (!dutyIsOurs(date, s0.refId, s0.startMin)) {
     const unit = dutyUnitName(date, s0.refId, s0.startMin);
-    showToast('此班' + (unit ? '輪到' + unit : '是他單位') + '免排；要代站先開指定班次模式切回我單位');
+    showToast('他單位免排，先切回我單位');
     return;
   }
   dutyEditTarget = { date, idx };
@@ -4422,16 +4668,16 @@ function dutyConfirmEdit() {
     const target = all.find(o => o.date===date && o.refId===s.refId && o.startMin===s.startMin);
     const people = dutySchedulerPeople([date]);
     const warn = DutyScheduler.validateManual(people, all, target, pid, DUTY.settings);
-    if (warn.length && !confirm('⚠️ ' + pid + ' 排入此格違反：' + warn.join('、') + '\n仍要排入並鎖定嗎？')) return;
+    if (warn.length && !confirm('' + pid + ' 排入此格違反：' + warn.join('、') + '\n仍要排入並鎖定嗎？')) return;
   }
   s.personId = pid; s.locked = !!pid; s.missingReason = pid ? null : '人工清除';
   saveDuty(); dutyCloseModal(); renderDuty();
-  showToast(pid ? '🔒 已換人並鎖定，重排不會覆蓋' : '已清除此格');
+  showToast(pid ? '已鎖定' : '已清除');
 }
 function dutyUnlockSlot() {
   if (!dutyEditTarget) return;
   const s = DUTY.schedule[dutyEditTarget.date][dutyEditTarget.idx];
-  s.locked = false; saveDuty(); dutyCloseModal(); renderDuty(); showToast('🔓 已解除鎖定');
+  s.locked = false; saveDuty(); dutyCloseModal(); renderDuty(); showToast('已解除鎖定');
 }
 
 /* ---------- 資格 / 不可排設定 ---------- */
@@ -4445,15 +4691,15 @@ function dutyBulkQuals(mode) {
     if (mode==='both') DUTY.quals[p.name] = ['ag','dk'];
     else if (mode==='rank') DUTY.quals[p.name] = (p.type==='off'||p.type==='nco') ? ['ag'] : ['dk'];
   });
-  saveDuty(); renderDuty(); showToast('✅ 資格已套用');
+  saveDuty(); renderDuty(); showToast('資格已套用');
 }
 function dutyAddUnavail() {
   const name = document.getElementById('duty-unavail-person').value;
   const from = document.getElementById('duty-unavail-from').value;
   const to = document.getElementById('duty-unavail-to').value || from;
-  if (!name || !from) { showToast('⚠️ 請選人員與起始日期'); return; }
+  if (!name || !from) { showToast('請選人員與起始日期'); return; }
   (DUTY.unavail[name] = DUTY.unavail[name] || []).push([from, to < from ? from : to]);
-  saveDuty(); renderDuty(); showToast('✅ 已新增不可排日期');
+  saveDuty(); renderDuty(); showToast('已新增不可排日期');
 }
 function dutyDelUnavail(name, i) { DUTY.unavail[name].splice(i,1); saveDuty(); renderDuty(); }
 function dutySaveSettings() {
@@ -4465,12 +4711,12 @@ function dutySaveSettings() {
   const absentUnknownEl = document.getElementById('duty-set-absent-unknown');
   if (absentAutoEl) DUTY.settings.absentAuto = absentAutoEl.checked;
   if (absentUnknownEl) DUTY.settings.absentUnknown = absentUnknownEl.checked;
-  saveDuty(); renderDuty(); showToast('✅ 排哨規則已儲存');
+  saveDuty(); renderDuty(); showToast('排哨規則已儲存');
 }
 function dutyAddSamples() {
-  if (!confirm('將範例人員01～12加入點名名冊（士兵）？之後可在設定頁刪除。')) return;
+  if (!confirm('加入範例人員01～12？')) return;
   for (let i=1;i<=12;i++) { const n='人員'+String(i).padStart(2,'0'); if (!D.s.includes(n)) D.s.push(n); }
-  saveData(); syncDraftFromData(); renderAll(); renderDuty(); showToast('✅ 已加入範例人員');
+  saveData(); syncDraftFromData(); renderAll(); renderDuty(); showToast('已加入範例人員');
 }
 
 /* ---------- 畫面 ---------- */
@@ -4493,19 +4739,11 @@ function renderDuty() {
   const agSug = agOurs ? Math.max(1, Math.ceil(perDay(agOurs) * 5 / 9)) : 0;
   const dkSug = dkOurs ? Math.max(1, Math.ceil(perDay(dkOurs) * 6 / 12)) : 0;
   const hint = document.getElementById('duty-manpower-hint');
-  const rot0 = DUTY.rotation || dutyRotationDefault();
-  const rotUnits0 = dutyParseUnits(rot0.units);
-  const rotNote = rot0.enabled
-    ? (rot0.myUnit && rotUnits0.includes(rot0.myUnit)
-        ? '安官輪序我單位「' + rot0.myUnit + '」；' : '安官輪序只標示（我單位未填）；')
-    : '';
-  if (hint) hint.textContent = rotNote + '本區間我單位需排 ' + (agOurs+dkOurs) + ' 班（安官 ' + agOurs
-    + '、彈庫 ' + dkOurs + '）' + (otherCount ? '，他單位 ' + otherCount + ' 班免排' : '')
-    + '；目前可排：安全士官 ' + agN + ' 人（建議≥' + agSug + '）、彈庫 ' + dkN
-    + ' 人（建議≥' + dkSug + '）；歇哨 ' + DUTY.settings.restHours + ' 小時、灰色不可連三天。';
+  if (hint) hint.textContent = '需排 ' + (agOurs+dkOurs) + ' 班・安官 ' + agN + ' 人・彈庫 ' + dkN + ' 人'
+    + ((agOurs && agN < agSug) || (dkOurs && dkN < dkSug) ? '（人力偏少）' : '');
   const modeBtn = document.getElementById('duty-designate-toggle');
   if (modeBtn) {
-    modeBtn.textContent = dutyDesignateMode ? '🎯 指定班次模式：開啟中（點格切換我/他單位）' : '🎯 指定班次模式：關閉';
+    modeBtn.textContent = dutyDesignateMode ? '指定班次：開（點格切換）' : '指定班次：關';
     modeBtn.classList.toggle('duty-mode-on', dutyDesignateMode);
   }
   const lineOther = document.getElementById('duty-line-other');
@@ -4531,15 +4769,10 @@ function renderDuty() {
     '<option value="' + dutyEsc(u) + '">').join('');
   setRotVal('duty-rot-my-unit', rot.myUnit || '');
   const rotHint = document.getElementById('duty-rot-hint');
-  if (rotHint) {
-    rotHint.textContent = !rot.enabled ? '輪序已關閉，安官班不標示單位。'
-      : '基準：' + rot.anchorDate + ' ' + dutyShiftLabel(rot.anchorShift,
-          rot.anchorShift + (DUTY_POSTS[0].shifts[dutyAgShiftIndex(rot.anchorShift)] || [0,2])[1] * 60)
-        + ' 班 = ' + rot.anchorUnit + '，依 ' + rotUnits.join(' → ') + ' 連續輪替。'
-        + (rot.myUnit && rotUnits.includes(rot.myUnit)
-            ? '我單位「' + rot.myUnit + '」，其他單位安官班自動免排（手動指定可覆蓋）。'
-            : '我單位未填或不在名單，目前只標示單位、不影響排班。');
-  }
+  if (rotHint) rotHint.textContent = !rot.enabled ? '已關閉'
+    : '基準 ' + rot.anchorDate + ' ' + dutyShiftLabel(rot.anchorShift,
+        rot.anchorShift + (DUTY_POSTS[0].shifts[dutyAgShiftIndex(rot.anchorShift)] || [0,2])[1] * 60)
+      + ' ' + rot.anchorUnit;
   document.getElementById('duty-sample-row').style.display = people.length ? 'none' : '';
   // 資格清單
   document.getElementById('duty-people-list').innerHTML = people.length ? people.map(p => {
@@ -4554,7 +4787,7 @@ function renderDuty() {
       + ' onchange="dutyToggleQual(\''+dutyEsc(p.name)+'\',\'dk\',this.checked)">彈庫</label>'
       + '<label><input type="checkbox" '+(DUTY.inactive[p.name]?'checked':'')
       + ' onchange="dutyToggleInactive(\''+dutyEsc(p.name)+'\',this.checked)">停用</label></div>';
-  }).join('') : '<p class="section-sub">名冊是空的，請先到「設定」新增人員，或加入範例人員試排。</p>';
+  }).join('') : '<p class="section-sub">無人員</p>';
   const sel = document.getElementById('duty-unavail-person');
   if (sel) sel.innerHTML = people.map(p=>'<option value="'+dutyEsc(p.name)+'">'+dutyEsc(p.name)+'</option>').join('');
   // 規則設定
@@ -4566,24 +4799,28 @@ function renderDuty() {
   const absentUnknownEl = document.getElementById('duty-set-absent-unknown');
   if (absentAutoEl) absentAutoEl.checked = DUTY.settings.absentAuto !== false;
   if (absentUnknownEl) absentUnknownEl.checked = !!DUTY.settings.absentUnknown;
-  // 不在營排除清單（排班前先看得到誰被排除）
+  // 不在營：摘要一行，名單收在 details 內
   const absentListEl = document.getElementById('duty-absent-list');
+  const absentSummaryEl = document.getElementById('duty-absent-summary');
   if (absentListEl) {
     if (DUTY.settings.absentAuto === false) {
-      absentListEl.innerHTML = '<p class="section-sub">已關閉（規則設定可重新開啟）。</p>';
+      if (absentSummaryEl) absentSummaryEl.textContent = '不在營排除：關';
+      absentListEl.innerHTML = '';
     } else {
       const absentInfo = dutyAbsentInfo(rangeDates0);
       const cur = (typeof D !== 'undefined') ? D : null;
       const his = (typeof getHis === 'function') ? getHis() : {};
       const today = getLocalDateStr();
+      const uniq = new Set();
+      Object.values(absentInfo).forEach(m => Object.keys(m).forEach(n => uniq.add(n)));
+      if (absentSummaryEl) absentSummaryEl.textContent = '不在營 ' + uniq.size + ' 人';
       absentListEl.innerHTML = rangeDates0.map(ds => {
         const m = absentInfo[ds] || {};
         const names = Object.keys(m);
         const body = names.length
-          ? names.map(n => dutyEsc(n) + '：' + dutyEsc(m[n]) + '，不排').join('；')
-          : dutyHasRollcallRecord(ds, cur, his, today)
-            ? '無不在營人員' : '無點名紀錄，不排除任何人';
-        return '<div class="duty-absent-day"><strong>' + ds + '</strong>　' + body + '</div>';
+          ? names.map(n => dutyEsc(n) + '（' + dutyEsc(m[n]) + '）').join('、')
+          : dutyHasRollcallRecord(ds, cur, his, today) ? '無' : '無紀錄';
+        return '<div class="duty-absent-day"><strong>' + ds.slice(5) + '</strong>　' + body + '</div>';
       }).join('');
     }
   }
@@ -4601,7 +4838,7 @@ function renderDuty() {
     const oursToday = slots.filter(s => dutyIsOurs(ds, s.refId, s.startMin)).length;
     html += '<div class="card"><h3 class="duty-date">'+ds+'（'+'日一二三四五六'[dt.getUTCDay()]+'跨'
       + '日一二三四五六'[new Date((dutyEpochDay(ds)+1)*86400000).getUTCDay()]+'）'
-      + '<span class="duty-day-count">我單位 '+oursToday+' 班'+(oursToday<21?'、他單位 '+(21-oursToday)+' 班':'')+'</span></h3>';
+      + '<span class="duty-day-count">我 '+oursToday+'・他 '+(21-oursToday)+'</span></h3>';
     DUTY_POSTS.forEach(post => {
       html += '<div class="duty-post-name">'+post.name+'</div><div class="duty-grid">';
       slots.forEach(s => { if (s.refId!==post.id) return;
@@ -4609,13 +4846,13 @@ function renderDuty() {
         const unit = dutyUnitName(ds, s.refId, s.startMin);
         const manual = dutyManualDesignation(ds, s.refId, s.startMin);
         const name = other ? dutyEsc(unit || '他單位')
-          : s.personId ? dutyEsc(s.personId) : hasSaved ? '⚠缺人' : '待排';
+          : s.personId ? dutyEsc(s.personId) : hasSaved ? '缺人' : '待排';
         html += '<button type="button" class="duty-slot'
           + (other ? ' duty-other' : s.personId ? '' : hasSaved ? ' duty-missing' : ' duty-pending')
           + (s.gray && !other ? ' duty-gray' : '')
           + '" onclick="dutySlotClick(\''+ds+'\',\''+s.refId+'\','+s.startMin+')">'
-          + '<span class="duty-slot-time">'+s.label+(!other && s.locked?' 🔒':'')+'</span>'
-          + (unit ? '<span class="duty-slot-unit">'+dutyEsc(unit)
+          + '<span class="duty-slot-time">'+s.label+(!other && s.locked?'・鎖定':'')+'</span>'
+          + (!other && unit ? '<span class="duty-slot-unit">'+dutyEsc(unit)
               + (manual !== undefined ? '・手動指定' : '')+'</span>'
             : manual !== undefined ? '<span class="duty-slot-unit">手動指定</span>' : '')
           + '<span class="duty-slot-name">'+name+'</span>'
@@ -4633,8 +4870,8 @@ function renderDuty() {
     ? '<table class="duty-table"><thead><tr><th>姓名</th><th>總班</th><th>安官</th><th>彈庫</th><th>灰色</th><th>公平值</th><th>灰色公平</th></tr></thead><tbody>'
       + stats.map(s=>'<tr><td>'+dutyEsc(s.name)+'</td><td>'+s.total+'</td><td>'+s.ag+'</td><td>'+s.dk+'</td><td>'
         +s.gray+'</td><td>'+s.fair.toFixed(2)+'</td><td>'+s.grayFair.toFixed(2)+'</td></tr>').join('')
-      + '</tbody></table><p class="section-sub">公平值＝總班數÷可排天數（已存班表日期扣除不可排與不在營）。</p>'
-    : '<p class="section-sub">尚無人員。</p>';
+      + '</tbody></table>'
+    : '<p class="section-sub">無人員</p>';
 }
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { DutyScheduler, DUTY_POSTS, dutyBuildSlots, dutyIsGray, dutyShiftLabel,
@@ -4652,13 +4889,13 @@ if (typeof module !== 'undefined' && module.exports) {
   <div class="modal-box">
     <div class="modal-header">
       <div><h3 id="duty-modal-title" class="modal-title">換人</h3>
-      <div class="modal-subtitle">換人後自動鎖定，重排不會覆蓋</div></div>
+      </div>
       <button type="button" class="btn btn-outline btn-sm" onclick="dutyCloseModal()">✕</button>
     </div>
     <select id="duty-modal-select" class="form-control"></select>
     <div class="duty-btn-row">
       <button type="button" class="btn btn-primary" onclick="dutyConfirmEdit()">確認</button>
-      <button type="button" id="duty-modal-unlock" class="btn btn-outline" onclick="dutyUnlockSlot()">🔓 解除鎖定</button>
+      <button type="button" id="duty-modal-unlock" class="btn btn-outline" onclick="dutyUnlockSlot()">解除鎖定</button>
       <button type="button" class="btn btn-outline" onclick="dutyCloseModal()">取消</button>
     </div>
   </div>
