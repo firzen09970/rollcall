@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v8.2</title>
+<title>部隊點名系統 v8.3</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -2477,6 +2477,40 @@ input[type="checkbox"] { accent-color: var(--success); }
   #view-roster .quick-present-btn { padding: 0 10px; font-size: 0.85rem; }
 }
 
+/* ===== v8.3 事故名牌右滑回實到 =====
+   滑動中名牌跟手右移（無 transition 才跟得上），原位露出綠色「實到」
+   提示底，滑過 60px 門檻變實綠白字；未達門檻放開彈回，達門檻滑出。 */
+.patch.swiping {
+  transition: none;
+  position: relative;
+  z-index: 5;
+  will-change: transform;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.30);
+}
+.patch.swipe-snap { transition: transform 0.18s ease; }
+.patch.swipe-out {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  opacity: 0;
+}
+.swipe-hint {
+  position: fixed;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  border-radius: 10px;
+  background: rgba(52, 199, 89, 0.18);
+  color: var(--success-text);
+  font-size: 0.92rem;
+  font-weight: 800;
+  pointer-events: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.swipe-hint.armed { background: var(--success); color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .patch.swipe-snap, .patch.swipe-out { transition: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -4596,7 +4630,11 @@ function confirmFullReset() {
    v7.5 備註功能移除，彈窗精簡一屏。
    v8.2 修雙擊亂跑：第二次快速點按微滑會啟動拖曳、放開落在別區跳走；
    改為第二次點按（450ms 內按下、400ms 內放開）一律判定雙擊開彈窗、
-   不執行拖放，並吞掉隨後的合成 click 防穿透到彈窗按鈕。 */
+   不執行拖放，並吞掉隨後的合成 click 防穿透到彈窗按鈕。
+   v8.3 事故名牌右滑回實到：事故區名牌向右快速滑（水平位移 ≥60px、
+   水平為主、450ms 內放開）直接回實到區，滑動中跟手＋綠色「實到」
+   提示底、過門檻變實綠；慢速拖曳仍走拖放落區判定，短滑彈回原位。
+   鎖定不可滑；未點/實到區不啟用。 */
 (function () {
   var ZONES = [
     { key: 'u', label: '未點' },
@@ -4606,6 +4644,8 @@ function confirmFullReset() {
   var selected = null; // 點選模式選中的姓名
   var lastTap = { name: '', t: 0 };
   var DOUBLE_TAP_MS = 450; // 第二次按下距第一次放開在此內算雙擊
+  var SWIPE_MIN_DX = 60; // v8.3 右滑回實到門檻（px）
+  var SWIPE_MAX_MS = 450; // 放開時間超過此值算慢速拖曳，不觸發右滑
   var swallowClickUntil = 0; // 雙擊開彈窗後吞掉合成 click，防穿透誤觸彈窗按鈕
   document.addEventListener('click', function (e) {
     if (e.detail > 0 && Date.now() < swallowClickUntil) {
@@ -4867,18 +4907,70 @@ function confirmFullReset() {
       drag = {
         id: e.pointerId, x0: e.clientX, y0: e.clientY,
         active: false, clone: null, hot: null, t: Date.now(),
+        swipe: false, hint: null, zone0: zoneOf(name),
         // 第二次快速點按同一名牌：可能是雙擊，放開時優先判定（見 finish）
         maybeDouble: lastTap.name === name && Date.now() - lastTap.t < DOUBLE_TAP_MS
       };
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
     });
 
+    // v8.3 右滑提示底：固定在名牌原位，名牌跟手右移露出綠底「實到」
+    function startSwipe() {
+      var r = el.getBoundingClientRect();
+      var hint = document.createElement('div');
+      hint.className = 'swipe-hint';
+      hint.textContent = '實到';
+      hint.style.left = r.left + 'px';
+      hint.style.top = r.top + 'px';
+      hint.style.width = r.width + 'px';
+      hint.style.height = r.height + 'px';
+      document.body.appendChild(hint);
+      drag.hint = hint;
+      drag.swipe = true;
+      el.classList.add('swiping');
+    }
+    function updateSwipe(dx) {
+      el.style.transform = 'translateX(' + Math.max(0, dx) + 'px)';
+      if (drag.hint) drag.hint.classList.toggle('armed', dx >= SWIPE_MIN_DX);
+    }
+    function clearSwipe(snapBack) {
+      if (drag && drag.hint) { drag.hint.remove(); drag.hint = null; }
+      el.classList.remove('swiping');
+      if (snapBack) {
+        el.classList.add('swipe-snap');
+        el.style.transform = '';
+        setTimeout(function () { el.classList.remove('swipe-snap'); }, 200);
+      } else {
+        el.style.transform = '';
+      }
+      if (drag) drag.swipe = false;
+    }
+    function isSwipeFlick(dx, dy, pressMs) {
+      return drag.zone0 === 'e' && !D.lck[name] &&
+        dx >= SWIPE_MIN_DX && dx > Math.abs(dy) * 1.5 && pressMs <= SWIPE_MAX_MS;
+    }
+
     el.addEventListener('pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (drag.swipe) {
+        // 轉為垂直為主的大移動：取消右滑，改走一般拖放（拖去別區）
+        if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)) {
+          clearSwipe(false);
+        } else {
+          updateSwipe(dx);
+          return;
+        }
+      }
       if (!drag.active) {
         if (Math.hypot(dx, dy) < 9) return;
-        if (D.lck[name]) return; // 鎖定不拖
+        if (D.lck[name]) return; // 鎖定不拖不滑
+        // 事故區向右水平為主：先進右滑跟手，不產生拖曳 clone
+        if (drag.zone0 === 'e' && dx > 9 && dx > Math.abs(dy) * 1.2) {
+          startSwipe();
+          updateSwipe(dx);
+          return;
+        }
         drag.active = true;
         if (navigator.vibrate) navigator.vibrate(10);
         var r = el.getBoundingClientRect();
@@ -4908,14 +5000,52 @@ function confirmFullReset() {
     function finish(e, cancelled) {
       if (!drag || e.pointerId !== drag.id) return;
       var wasActive = drag.active;
+      var wasSwipe = drag.swipe;
       var hot = drag.hot;
       var maybeDouble = drag.maybeDouble;
       var pressMs = Date.now() - drag.t;
+      var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      var flick = !cancelled && isSwipeFlick(dx, dy, pressMs);
       if (drag.clone) drag.clone.remove();
       el.classList.remove('drag-src');
       clearHot();
+      if (wasSwipe) {
+        if (flick && !(maybeDouble && dx < SWIPE_MIN_DX)) {
+          // 滑出動畫後回實到（撤銷 Toast 由 movePatch 沿用）
+          if (drag.hint) { drag.hint.remove(); drag.hint = null; }
+          el.classList.remove('swiping');
+          el.classList.add('swipe-out');
+          el.style.transform = 'translateX(140px)';
+          drag = null;
+          lastTap = { name: '', t: 0 };
+          var reduced = window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          setTimeout(function () { movePatch(name, { zone: 'p', reason: null }); },
+            reduced ? 0 : 150);
+          return;
+        }
+        clearSwipe(!cancelled); // 未達門檻/太慢/取消：彈回原位不改狀態
+        drag = null;
+        if (cancelled) return;
+        if (maybeDouble && pressMs < 400) {
+          lastTap = { name: '', t: 0 };
+          selected = null;
+          openModalFromTap(name);
+          renderBoard();
+        } else {
+          lastTap = { name: '', t: 0 };
+        }
+        return;
+      }
       drag = null;
       if (cancelled) return;
+      // 拖曳中快速右滑（起始非水平、後段 flick）同樣回實到；
+      // 慢速拖曳 pressMs 超門檻，照常落區判定
+      if (wasActive && flick) {
+        lastTap = { name: '', t: 0 };
+        movePatch(name, { zone: 'p', reason: null });
+        return;
+      }
       // v8.2 雙擊優先：第二次快速點按即使微滑啟動拖曳、滑進別區，
       // 也只開彈窗不移動（舊版在此把名牌拖放跳走）。按住超過 400ms
       // 才放開視為刻意拖曳，照常落區。
