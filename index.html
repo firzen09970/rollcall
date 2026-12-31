@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
-<meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、事故備註、歷史紀錄與一鍵產出值星／營士督回報。">
+<meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v7.3</title>
+<title>部隊點名系統 v7.7</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1316,27 +1316,6 @@ textarea.form-control {
   color: var(--text-muted);
   margin-top: 2px;
 }
-.note-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
-  margin-bottom: 12px;
-}
-.preset-chip {
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.76rem;
-  font-weight: 600;
-}
-.preset-chip:active {
-  background: var(--primary-soft);
-  color: var(--primary-text);
-  border-color: var(--primary-border);
-}
 .opt-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1557,7 +1536,7 @@ body { line-height: 1.5; }
 textarea.form-control { line-height: 1.6; }
 .btn:focus-visible, .icon-btn:focus-visible, .nav-item:focus-visible, .stat-tile:focus-visible,
 .ft-btn:focus-visible, .seg-btn:focus-visible, .st-tab:focus-visible,
-.mini-stat-btn:focus-visible, .opt-btn:focus-visible, .preset-chip:focus-visible {
+.mini-stat-btn:focus-visible, .opt-btn:focus-visible {
   outline: 3px solid var(--focus-ring); outline-offset: 2px;
 }
 .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -1654,7 +1633,6 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
 .modal-overlay { backdrop-filter: none; }
 .modal-box { border-radius: var(--radius-lg); padding: 20px; }
 .opt-btn { min-height: 52px; border-radius: var(--radius-sm); font-size: 0.94rem; overflow-wrap: anywhere; }
-.preset-chip { min-height: 44px; padding: 8px 12px; font-size: 0.84rem; }
 .lock-row { min-height: 56px; border-radius: var(--radius-sm); }
 .toast { border-radius: var(--radius-md); padding: 12px 16px; font-size: 0.92rem; }
 .toast-undo { min-height: 44px; padding: 8px 14px; }
@@ -1684,8 +1662,77 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
 .tip-box:empty, .status-filter-label:empty { display: none; }
 .section-header { margin-bottom: 6px; }
 
+/* ===== v7.6 總覽一屏：頂部精簡、各區塊壓扁（375x667 不捲） ===== */
+#view-home { padding: 10px 12px 12px; }
+#view-home .hero { padding: 10px 12px; margin-bottom: 8px; }
+#view-home .hero-unit { font-size: 1.05rem; line-height: 1.25; }
+#view-home .hero-date { font-size: 0.8rem; line-height: 1.3; margin-top: 1px; }
+#view-home .hero-time { font-size: 1.15rem; line-height: 1.2; }
+#view-home .hero-theme-btn { width: 44px; height: 44px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; }
+#view-home .hero-theme-btn svg { width: 20px; height: 20px; }
+#view-home .hero-progress { margin-top: 6px; }
+#view-home .hero-progress-label { font-size: 0.78rem; line-height: 1.3; margin-bottom: 3px; }
+#view-home .hero-progress-track { height: 5px; }
+#view-home .stats-grid { gap: 6px; margin-bottom: 8px; }
+#view-home .stat-tile { padding: 7px 2px; min-height: 0; }
+#view-home .stat-label { font-size: 0.75rem; line-height: 1.3; margin-bottom: 1px; }
+#view-home .stat-value { font-size: 1.35rem; line-height: 1.05; }
+#view-home .home-quick-row { gap: 8px; margin-bottom: 8px; }
+#view-home .home-quick-row .btn,
+#view-home .report-actions .btn { min-height: 46px; padding: 8px 12px; }
+#view-home .segmented { padding: 3px; margin-bottom: 8px; }
+#view-home .seg-btn { min-height: 42px; padding: 6px; }
+#view-home .dash-panel .card { padding: 6px 8px; margin-bottom: 8px; }
+#view-home .data-table { font-size: 0.9rem; }
+#view-home .data-table th, #view-home .data-table td { padding: 6px 4px; line-height: 1.35; }
+#view-home .data-table th:first-child, #view-home .data-table td:first-child { padding-left: 10px; }
+#view-home #detail-content { max-height: 228px; overflow-y: auto; }
+#view-home .report-actions { gap: 8px; }
 
-/* ===== v7.3 魔鬼氈看板（上中下三區）=====
+/* ===== v7.7 設定一屏：合併列、短標籤、列表內捲（375x667 不捲） ===== */
+#view-setup { padding: 10px 12px 12px; }
+#view-setup .card { padding: 8px 10px; margin-bottom: 8px; }
+#view-setup .setup-top { display: flex; align-items: center; gap: 10px; }
+#view-setup #in-unit { flex: 1; min-width: 0; min-height: 46px; padding: 8px 12px; }
+#view-setup .setup-dark { display: flex; flex-direction: column; align-items: center;
+  gap: 2px; font-size: 0.72rem; font-weight: 700; color: var(--text-secondary);
+  cursor: pointer; flex-shrink: 0; }
+#view-setup .setup-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+#view-setup .st-tab { flex: 1; min-height: 40px; padding: 4px 2px; font-size: 0.84rem; }
+#view-setup .setup-editor.active { display: flex; flex-direction: column; height: 292px; }
+#view-setup .setup-editor > div[id^="people-"] { display: flex; flex-direction: column;
+  flex: 1; min-height: 0; }
+#view-setup .setup-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+#view-setup .setup-actions .btn { min-height: 44px; padding: 6px 4px; font-size: 0.9rem; }
+#view-setup .batch-panel:empty { display: none; }
+#view-setup .batch-box { margin-top: 6px; padding: 8px; }
+#view-setup .batch-box summary { display: none; }
+#view-setup .batch-box textarea { margin-top: 0 !important; }
+#view-setup .batch-actions { margin-top: 6px; }
+#view-setup .batch-actions .form-control,
+#view-setup .batch-actions .btn { min-height: 44px; padding: 6px 10px; }
+#view-setup .people-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 6px;
+  overscroll-behavior: contain; }
+#view-setup .group-card { margin: 0 0 6px; }
+#view-setup .group-head { min-height: 44px; padding: 4px 8px 4px 12px; }
+#view-setup .person-row { min-height: 44px; padding: 0 2px 0 12px; }
+#view-setup .person-row .icon-btn, #view-setup .group-head .icon-btn { width: 40px; height: 40px; }
+#view-setup .group-add { min-height: 44px; margin: 4px 8px 6px; }
+#view-setup .empty-group { padding: 6px 12px 8px; }
+#view-setup #edit-rs .section-sub { margin: 0 0 4px !important; }
+#view-setup #in-rs { flex: 1; min-height: 0; padding: 8px 12px; }
+#view-setup .reason-chips { margin-top: 6px; max-height: 62px; overflow-y: auto; }
+#view-setup .setup-row-card { display: flex; align-items: center; gap: 8px; }
+#view-setup .setup-row-label { font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+#view-setup .backup-grid { flex: 1; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#view-setup .danger-actions { flex: 1; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 0; }
+#view-setup .backup-grid .btn, #view-setup .danger-actions .btn {
+  min-height: 44px; padding: 6px 2px; font-size: 0.86rem; }
+#view-setup .setup-save-dock .btn { min-height: 44px; }
+
+
+/* ===== v7.5 魔鬼氈看板（上中下三區）=====
    上未點 / 中實到 / 下事故（依原因分組），整頁捲動。
    名牌=魔鬼氈貼片：白底彩字、邊框與虛線縫邊同色系、輕陰影，區內網格排列。
    軍官紅字 / 士官藍字 / 士兵綠字 / 訓員深綠字＋淡綠邊（白底對比皆 >4.5:1）。
@@ -1875,6 +1922,97 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
   font-weight: 700;
 }
 
+/* v7.4 紀錄時段：日期一列、三顆大按鈕、自訂輸入一列；點擊區 ≥52px */
+.his-date-row { margin-bottom: 8px; }
+.his-date-row .form-control { width: 100%; }
+.his-period-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.his-period-btn {
+  min-height: 52px;
+  padding: 12px 4px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.his-period-btn.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.his-period-btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 1px; }
+.his-custom { width: 100%; margin-bottom: 10px; }
+.his-custom.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+/* v7.5 狀態彈窗精簡：備註移除、原因三欄、標題一行、底部固定可見。
+   彈窗 flex 直排：標題/新增列/鎖定/按鈕固定，只有原因網格可捲，
+   375px 一屏容納（估算見 README）。 */
+#modal { padding: 12px; }
+#modal .modal-box {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  padding: 14px;
+  overflow: hidden;
+}
+#modal .modal-header {
+  align-items: center;
+  margin-bottom: 10px;
+  flex: 0 0 auto;
+}
+#modal .modal-header > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+#modal .modal-title { font-size: 1.05rem; }
+#modal .modal-subtitle { margin-top: 0; font-size: 0.8rem; }
+#modal .opt-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 0 8px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 0 1 auto;
+  padding: 2px;
+}
+#modal .opt-btn {
+  min-height: 44px;
+  padding: 4px 2px;
+  font-size: 0.92rem;
+}
+#modal .opt-btn.opt-present {
+  grid-column: span 3;
+  min-height: 48px;
+  font-size: 1rem;
+}
+#modal .add-reason-row { margin-bottom: 8px; flex: 0 0 auto; }
+#modal .lock-row {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+#modal #m-lock { width: 22px; height: 22px; flex: 0 0 auto; }
+#modal .modal-footer-grid { flex: 0 0 auto; }
+#modal .modal-footer-grid .btn { min-height: 48px; font-size: 1rem; }
+
 </style>
 </head>
 <body>
@@ -1890,7 +2028,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
         </div>
         <div class="hero-right">
           <div id="dash-time" class="hero-time">--:--</div>
-          <button type="button" id="theme-toggle-btn" class="hero-theme-btn" onclick="toggleTheme()" aria-label="切換深色模式" title="切換深色模式">深色</button>
+          <button type="button" id="theme-toggle-btn" class="hero-theme-btn" onclick="toggleTheme()" aria-label="切換深色模式" title="切換深色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
         </div>
       </div>
       <div class="hero-progress">
@@ -1975,7 +2113,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
       <div class="search-row">
         <div class="search-wrap">
           <span class="search-icon" aria-hidden="true"></span>
-          <input type="text" id="search-input" class="form-control" placeholder="搜尋姓名或備註..." oninput="onSearchInput()">
+          <input type="text" id="search-input" class="form-control" placeholder="搜尋姓名" oninput="onSearchInput()">
           <button type="button" id="search-clear-btn" class="search-clear" onclick="clearSearch()" aria-label="清除搜尋">✕</button>
         </div>
         <button type="button" class="btn btn-success-soft quick-present-btn" onclick="markSmart()">餘員全到</button>
@@ -2004,14 +2142,20 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
       <div class="section-header">
         <h2 class="section-title">紀錄</h2>
       </div>
-      <div class="his-form-row">
+      <div class="his-date-row">
         <input type="date" id="his-date" class="form-control" aria-label="紀錄日期">
-        <select id="his-period" class="form-control" aria-label="紀錄時段">
-          <option value="am">上午</option>
-          <option value="pm">下午</option>
-          <option value="night">夜間</option>
-        </select>
       </div>
+      <div class="his-period-row" role="group" aria-label="紀錄時段">
+        <button type="button" class="his-period-btn" data-period="am"
+                onclick="setHisPeriod('am')">上午</button>
+        <button type="button" class="his-period-btn" data-period="pm"
+                onclick="setHisPeriod('pm')">下午</button>
+        <button type="button" class="his-period-btn" data-period="查鋪"
+                onclick="setHisPeriod('查鋪')">查鋪</button>
+      </div>
+      <input type="text" id="his-custom" class="form-control his-custom"
+             placeholder="自訂時段" autocomplete="off" aria-label="自訂時段"
+             oninput="onHisCustomInput()">
       <div class="his-actions-row">
         <button type="button" class="btn btn-success-soft" onclick="saveHis()">存入</button>
         <button type="button" class="btn btn-primary-soft" onclick="loadHisBySelector()">讀取</button>
@@ -2031,32 +2175,19 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
 
   <!-- 4. 設定頁 -->
   <section id="view-setup" class="page-view" aria-label="系統設定">
-    <div class="card">
-      <label class="field-label" for="in-unit">單位名稱</label>
-      <input type="text" id="in-unit" class="form-control" placeholder="例如：步一連" oninput="setSetupDirty(true)">
-    </div>
-
-    <div class="card">
-      <div class="setting-row">
-        <div>
-          <div style="font-size:0.92rem;font-weight:700">深色模式</div>
-          
-        </div>
-        <label class="switch" aria-label="切換深色模式">
+    <div class="card setup-top">
+      <input type="text" id="in-unit" class="form-control" placeholder="單位名稱"
+             aria-label="單位名稱" oninput="setSetupDirty(true)">
+      <label class="setup-dark">
+        <span>深色</span>
+        <span class="switch" aria-label="切換深色模式">
           <input type="checkbox" id="setup-theme-switch" onchange="toggleTheme(this.checked)">
           <span class="switch-slider"></span>
-        </label>
-      </div>
+        </span>
+      </label>
     </div>
 
-    <div class="card">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">人員</h2>
-          
-        </div>
-      </div>
-
+    <div class="card setup-people" aria-label="人員">
       <div class="setup-tabs">
         <button type="button" class="st-tab active" onclick="switchSetupTab('off', this)">軍官</button>
         <button type="button" class="st-tab" onclick="switchSetupTab('nco', this)">士官</button>
@@ -2076,26 +2207,21 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
       </div>
     </div>
 
-    <div class="card">
-      <div class="section-header">
-        <h2 class="section-title">備份</h2>
-      </div>
+    <div class="card setup-row-card" aria-label="備份">
+      <span class="setup-row-label">備份</span>
       <div class="backup-grid">
-        <button type="button" class="btn btn-primary-soft" onclick="exportBackupFile()">⬇ 下載備份</button>
-        <button type="button" class="btn btn-primary-soft" onclick="triggerImportFile()">⬆ 匯入備份</button>
-        <button type="button" class="btn btn-outline" onclick="exportBackupText()">複製備份碼</button>
-        <button type="button" class="btn btn-outline" onclick="openImportTextModal()">貼上備份碼</button>
+        <button type="button" class="btn btn-primary-soft" aria-label="下載備份" onclick="exportBackupFile()">下載</button>
+        <button type="button" class="btn btn-primary-soft" aria-label="匯入備份" onclick="triggerImportFile()">匯入</button>
+        <button type="button" class="btn btn-outline" aria-label="複製備份碼" onclick="exportBackupText()">複製碼</button>
+        <button type="button" class="btn btn-outline" aria-label="貼上備份碼" onclick="openImportTextModal()">貼上碼</button>
       </div>
       <input type="file" id="import-file-input" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
     </div>
 
-    <div class="card danger-card">
-      <div class="section-header" style="margin-bottom:4px">
-        <h2 class="section-title">重置今日</h2>
-      </div>
-      
+    <div class="card danger-card setup-row-card" aria-label="重置今日">
+      <span class="setup-row-label">重置</span>
       <div class="danger-actions">
-        <button type="button" class="btn btn-warning-soft" onclick="resetUnlockedOnly()">保留鎖定重置</button>
+        <button type="button" class="btn btn-warning-soft" aria-label="保留鎖定重置" onclick="resetUnlockedOnly()">保留鎖定</button>
         <button type="button" class="btn btn-danger-soft" onclick="openResetConfirmModal()">全部清空</button>
       </div>
     </div>
@@ -2103,7 +2229,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
     <div id="setup-save-dock" class="setup-save-dock" role="status">
       <span id="setup-save-hint">未儲存</span>
       <button type="button" class="btn btn-outline btn-sm" onclick="discardSetupChanges()">捨棄</button>
-      <button type="button" id="setup-save-btn" class="btn btn-success btn-sm" onclick="saveSetup()">✓ 儲存設定</button>
+      <button type="button" id="setup-save-btn" class="btn btn-success btn-sm" onclick="saveSetup()">儲存</button>
     </div>
   </section>
 </main>
@@ -2143,17 +2269,6 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
       <button type="button" class="icon-btn" onclick="closeModal()" aria-label="關閉">✕</button>
     </div>
 
-    <label class="field-label" for="m-note">備註</label>
-    <input type="text" id="m-note" class="form-control" placeholder="例如：21收、0800返營...">
-    <div class="note-presets">
-      <button type="button" class="preset-chip" onclick="applyNotePreset('21收')">21收</button>
-      <button type="button" class="preset-chip" onclick="applyNotePreset('24收')">24收</button>
-      <button type="button" class="preset-chip" onclick="applyNotePreset('明天收')">明天收</button>
-      <button type="button" class="preset-chip" onclick="applyNotePreset('0800')">0800</button>
-      <button type="button" class="preset-chip" onclick="applyNotePreset('')">清除備註</button>
-    </div>
-
-    <div class="field-label">點名狀態</div>
     <div class="opt-grid" id="m-opts"></div>
     <div class="add-reason-row">
       <input type="text" id="m-new-reason" class="form-control" placeholder="新增原因"
@@ -2391,7 +2506,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const now = new Date();
   document.getElementById('his-date').value = getLocalDateStr(now);
-  document.getElementById('his-period').value = getDefaultPeriod(now);
+  setHisPeriod(getDefaultPeriod(now));
 
   // 點擊空白處關閉 pop-menu
   document.addEventListener('click', e => {
@@ -2411,14 +2526,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ['modal', 'setup-modal', 'report-modal', 'import-modal', 'reset-modal'].forEach(id => {
         document.getElementById(id).classList.remove('show');
       });
-    }
-  });
-
-  // 備註欄按 Enter 直接儲存
-  document.getElementById('m-note').addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      saveCurrentNoteAndLock();
     }
   });
 
@@ -2452,7 +2559,7 @@ function initTheme() {
 }
 function applyTheme(dark) {
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  document.getElementById('theme-toggle-btn').textContent = dark ? '淺色' : '深色';
+  document.getElementById('theme-toggle-btn').innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>';
   document.getElementById('setup-theme-switch').checked = dark;
   document.getElementById('meta-theme-color').setAttribute('content', dark ? '#141816' : '#f3f4f1');
 }
@@ -3057,7 +3164,6 @@ function openModal(name) {
   document.getElementById('m-name').textContent = name;
   document.getElementById('m-sub').textContent =
     `${rankLabel || '人員'} · 目前狀態：${st === 'p' ? '實到' : st || '待點名'}`;
-  document.getElementById('m-note').value = D.nt[name] || '';
   document.getElementById('m-lock').checked = !!D.lck[name];
 
   const c = document.getElementById('m-opts');
@@ -3087,14 +3193,8 @@ function openModal(name) {
 function closeModal() {
   document.getElementById('modal').classList.remove('show');
 }
-function applyNotePreset(val) {
-  const input = document.getElementById('m-note');
-  input.value = val;
-  input.focus();
-}
 function setSt(status) {
   captureUndo();
-  const note = document.getElementById('m-note').value.trim();
   const locked = document.getElementById('m-lock').checked;
 
   if (status === null) {
@@ -3109,8 +3209,7 @@ function setSt(status) {
   }
 
   D.st[curUser] = status;
-  if (note) D.nt[curUser] = note;
-  else delete D.nt[curUser];
+  delete D.nt[curUser];
   if (locked) D.lck[curUser] = true;
   else delete D.lck[curUser];
 
@@ -3120,16 +3219,14 @@ function setSt(status) {
   renderAll();
 }
 function saveCurrentNoteAndLock() {
-  const note = document.getElementById('m-note').value.trim();
   const locked = document.getElementById('m-lock').checked;
-  if (note) D.nt[curUser] = note;
-  else delete D.nt[curUser];
+  delete D.nt[curUser];
   if (locked) D.lck[curUser] = true;
   else delete D.lck[curUser];
   saveData();
   closeModal();
   renderAll();
-  showToast(`已更新「${curUser}」備註／鎖定`);
+  showToast(`已更新「${curUser}」鎖定`);
 }
 
 /* ========== 回報產出與預覽 ========== */
@@ -3568,13 +3665,36 @@ function renderPeopleManager(type) {
 
   const nameCounts = countAllDraftNames();
 
+  const setupActions = document.createElement('div');
+  setupActions.className = 'setup-actions';
   const addTop = document.createElement('button');
   addTop.type = 'button';
   addTop.className = 'btn btn-primary';
-  addTop.style.marginBottom = '10px';
-  addTop.textContent = `＋ 新增${RANK_CONFIG[type].label}`;
+  addTop.textContent = '＋ 新增';
+  addTop.setAttribute('aria-label', `新增${RANK_CONFIG[type].label}`);
   addTop.onclick = () => openPersonModal(type);
-  host.appendChild(addTop);
+  const newGrpTop = document.createElement('button');
+  newGrpTop.type = 'button';
+  newGrpTop.className = 'btn btn-outline';
+  newGrpTop.textContent = '＋ 新分組';
+  newGrpTop.onclick = () => openGroupModal(type);
+  const batchTop = document.createElement('button');
+  batchTop.type = 'button';
+  batchTop.className = 'btn btn-outline';
+  batchTop.textContent = '批次貼上';
+  batchTop.setAttribute('aria-expanded', 'false');
+  batchTop.onclick = () => {
+    batch.open = !batch.open;
+    batchTop.setAttribute('aria-expanded', String(batch.open));
+  };
+  setupActions.append(addTop, newGrpTop, batchTop);
+  host.appendChild(setupActions);
+  const batchPanel = document.createElement('div');
+  batchPanel.className = 'batch-panel';
+  host.appendChild(batchPanel);
+  const peopleList = document.createElement('div');
+  peopleList.className = 'people-list';
+  host.appendChild(peopleList);
 
   let current = { title: '未分組', marker: -1, people: [] };
   const sections = [];
@@ -3675,30 +3795,23 @@ function renderPeopleManager(type) {
       const ga = document.createElement('button');
       ga.type = 'button';
       ga.className = 'group-add';
-      ga.textContent = '＋ 加入此分組';
+      ga.textContent = '＋ 加入';
       ga.onclick = () => openPersonModal(type, null, section.marker);
       card.appendChild(ga);
     }
-    host.appendChild(card);
+    peopleList.appendChild(card);
   });
-
-  const newGrp = document.createElement('button');
-  newGrp.type = 'button';
-  newGrp.className = 'new-group-btn';
-  newGrp.textContent = '＋ 建立新分組';
-  newGrp.onclick = () => openGroupModal(type);
-  host.appendChild(newGrp);
 
   const batch = document.createElement('details');
   batch.className = 'batch-box';
   const summary = document.createElement('summary');
-  summary.textContent = '批次貼上多位姓名';
+  summary.textContent = '批次貼上';
   batch.appendChild(summary);
   const area = document.createElement('textarea');
   area.id = 'batch-' + type;
   area.className = 'form-control';
   area.style.marginTop = '8px';
-  area.style.minHeight = '86px';
+  area.style.minHeight = '56px';
   area.placeholder = '每行一位姓名，或以空白、逗號分隔';
   batch.appendChild(area);
   const actions = document.createElement('div');
@@ -3712,11 +3825,11 @@ function renderPeopleManager(type) {
   paste.className = 'btn btn-primary';
   paste.style.width = 'auto';
   paste.style.whiteSpace = 'nowrap';
-  paste.textContent = '加入名單';
+  paste.textContent = '加入';
   paste.onclick = () => batchAdd(type);
   actions.append(select, paste);
   batch.appendChild(actions);
-  host.appendChild(batch);
+  batchPanel.appendChild(batch);
 }
 
 function swapPerson(type, i, j) {
@@ -4007,7 +4120,7 @@ function confirmFullReset() {
 </script>
 <script>
 
-/* ===== v7.3 魔鬼氈看板（上中下三區）=====
+/* ===== v7.5 魔鬼氈看板（上中下三區）=====
    點名頁直排三區：上未點 / 中實到 / 下事故，整頁捲動一眼看全部。
    事故區內依原因分組（原原因清單順序，無人組不顯示）。
    名牌依階級上色、區內網格排列，牌面上下兩行：階級／姓名。
@@ -4015,7 +4128,8 @@ function confirmFullReset() {
    移動兩種：拖曳（Pointer Events）＋點選名牌→點目標區/原因組。
    拖入事故區（非特定組）開原有原因彈窗，取消不改狀態；
    落在特定原因組（區內組間或區外拖入）直接改該原因，不開彈窗。
-   鎖定者不可移動，點按開彈窗（可解鎖/改備註）；雙擊開彈窗。 */
+   鎖定者不可移動，點按開彈窗（可解鎖）；雙擊開彈窗。
+   v7.5 備註功能移除，彈窗精簡一屏。 */
 (function () {
   var ZONES = [
     { key: 'u', label: '未點' },
@@ -4204,9 +4318,7 @@ function confirmFullReset() {
     el.type = 'button';
     el.className = 'patch rank-' + p.type + (selected === p.name ? ' selected' : '');
     el.dataset.name = p.name;
-    var sub = '';
-    if (D.nt[p.name]) sub = D.nt[p.name];
-    if (D.lck[p.name]) sub = sub ? sub + '（鎖定）' : '鎖定';
+    var sub = D.lck[p.name] ? '鎖定' : ''; // v7.5 備註移除：名牌只標鎖定
     el.innerHTML = '';
     var parts = splitRank(p.name, p.type);
     var rankEl = document.createElement('span');
@@ -4283,7 +4395,7 @@ function confirmFullReset() {
         if (hot) movePatch(name, targetOf(hot));
         return;
       }
-      // 點按：選取/取消選取；鎖定開彈窗；雙擊開彈窗改備註/原因
+      // 點按：選取/取消選取；鎖定開彈窗；雙擊開彈窗改原因
       var now = Date.now();
       if (lastTap.name === name && now - lastTap.t < 350) {
         lastTap = { name: '', t: 0 };
@@ -4378,7 +4490,7 @@ function confirmFullReset() {
       }
     }
     inp.value = '';
-    setSt(r); // 套用狀態＋備註/鎖定、saveData 持久化、關彈窗、重繪分組
+    setSt(r); // 套用狀態＋鎖定、saveData 持久化、關彈窗、重繪分組
   };
   (function () {
     var inp = document.getElementById('m-new-reason');
@@ -4401,9 +4513,74 @@ function confirmFullReset() {
     openModal = function (name) { origOpenModal(name); inp.value = ''; };
   })();
 
+  // v7.4 紀錄時段：三顆大按鈕（上午 am／下午 pm／查鋪）＋自訂輸入。
+  // 自訂框有字就以輸入文字為時段鍵，清空回按鈕選取；點按鈕清自訂框。
+  // 舊「夜間」(night) 紀錄：選查鋪讀取時無查鋪紀錄則讀同日夜間那筆，
+  // 存入一律寫「查鋪」不寫夜間。army_v3_his 結構不變（日期_時段）。
+  var hisPeriod = 'am';
+  function hisCustomText() {
+    var inp = document.getElementById('his-custom');
+    return inp ? inp.value.trim() : '';
+  }
+  function hisPeriodKey() {
+    var c = hisCustomText();
+    if (!c) return hisPeriod;
+    // 打常用名稱等同按按鈕，避免同名兩把鍵
+    if (c === '上午') return 'am';
+    if (c === '下午') return 'pm';
+    if (c === '夜間') return '查鋪';
+    return c;
+  }
+  function syncHisPeriodUI() {
+    var custom = !!hisCustomText();
+    document.querySelectorAll('.his-period-btn').forEach(function (b) {
+      var on = !custom && b.dataset.period === hisPeriod;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var inp = document.getElementById('his-custom');
+    if (inp) inp.classList.toggle('active', custom);
+  }
+  window.setHisPeriod = function (p) {
+    if (p === 'night') p = '查鋪'; // 原預設邏輯夜間 -> 查鋪
+    hisPeriod = p;
+    var inp = document.getElementById('his-custom');
+    if (inp) inp.value = '';
+    syncHisPeriodUI();
+  };
+  window.onHisCustomInput = syncHisPeriodUI;
+
+  // 覆寫紀錄存取：時段鍵改用 hisPeriodKey()，其餘行為同原版
+  formatHisKey = function (key) {
+    var parts = key.split('_');
+    var period = parts.slice(1).join('_'); // 自訂時段含底線也完整顯示
+    var label = { am: '上午', pm: '下午', night: '夜間' }[period] || period;
+    return (parts[0] + ' ' + label).trim();
+  };
+  saveHis = function () {
+    var d = document.getElementById('his-date').value;
+    if (!d) { showToast('請先選擇日期'); return; }
+    var key = d + '_' + hisPeriodKey();
+    var h = getHis();
+    if (h[key] && !confirm('「' + formatHisKey(key) + '」已有紀錄，要覆蓋嗎？')) return;
+    h[key] = JSON.parse(JSON.stringify(D));
+    setHis(h);
+    renderHisList();
+    showToast('已存入 ' + formatHisKey(key));
+  };
+  loadHisBySelector = function () {
+    var d = document.getElementById('his-date').value;
+    var p = hisPeriodKey();
+    var key = d + '_' + p;
+    // 查鋪無紀錄但同日有舊夜間紀錄 -> 讀夜間那筆
+    if (p === '查鋪' && !getHis()[key] && getHis()[d + '_night']) key = d + '_night';
+    loadHisByKey(key);
+  };
+
   // 供測試/除錯
   window.__velcro = { movePatch: movePatch, zoneOf: zoneOf, splitRank: splitRank,
-    getSelected: function () { return selected; } };
+    getSelected: function () { return selected; },
+    hisPeriodKey: hisPeriodKey };
 })();
 
 </script>
