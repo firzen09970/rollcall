@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v8.7</title>
+<title>部隊點名系統 v8.8</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -2710,6 +2710,67 @@ body.fixed-page {
 }
 @media (prefers-reduced-motion: reduce) {
   .patch-clone.settle, .patch-clone.fly-back { transition: none !important; }
+}
+
+/* ===== v8.8 落點藍框不壓標題 =====
+   原 drop-hot 底色＋內圈框住整區/整組，上緣貼著組標題文字。
+   改為只框名牌格區（空狀態框空狀態區）：框上緣在標題列下方
+   （格區上方 4px，標題膠囊下緣之下），左右/下各留 6px 呼吸。
+   事故區本身為落點（指標在區標題/組間隙）時，框整片組區，
+   上緣同樣壓在區標題列下方。落點判定邏輯不變。 */
+.velcro-zone.drop-hot {
+  background: var(--surface-subtle);
+  border-color: var(--border);
+  box-shadow: none;
+}
+.reason-group.drop-hot {
+  background: transparent;
+  box-shadow: none;
+}
+.velcro-zone.drop-hot > .patch-grid,
+.velcro-zone.drop-hot > .velcro-empty,
+.reason-group.drop-hot > .patch-grid {
+  position: relative;
+  z-index: 0;
+}
+.velcro-zone.drop-hot > .patch-grid::before,
+.velcro-zone.drop-hot > .velcro-empty::before,
+.reason-group.drop-hot > .patch-grid::before {
+  content: '';
+  position: absolute;
+  inset: -4px -6px -6px;
+  z-index: -1;
+  border: 1.5px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  pointer-events: none;
+  animation: drop-hot-in 0.12s ease-out;
+}
+.velcro-zone.zone-e.drop-hot { position: relative; }
+.velcro-zone.zone-e.drop-hot:has(> .reason-group)::before {
+  content: '';
+  position: absolute;
+  inset: 42px 6px 6px;
+  border: 1.5px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  pointer-events: none;
+  animation: drop-hot-in 0.12s ease-out;
+}
+.velcro-zone.zone-e.drop-hot > .velcro-zone-head,
+.velcro-zone.zone-e.drop-hot > .reason-group {
+  position: relative;
+  z-index: 1;
+}
+@keyframes drop-hot-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .velcro-zone.drop-hot > .patch-grid::before,
+  .velcro-zone.drop-hot > .velcro-empty::before,
+  .reason-group.drop-hot > .patch-grid::before,
+  .velcro-zone.zone-e.drop-hot:has(> .reason-group)::before { animation: none; }
 }
 
 </style>
