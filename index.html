@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v7.7</title>
+<title>部隊點名系統 v7.9</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1731,6 +1731,227 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
   min-height: 44px; padding: 6px 2px; font-size: 0.86rem; }
 #view-setup .setup-save-dock .btn { min-height: 44px; }
 
+/* ===== v7.8 iOS 風格：系統字體/系統色/大圓角/毛玻璃（只換皮）=====
+   淺色灰底 #F2F2F7＋白卡、深色黑底＋#1C1C1E 卡；藍 #007AFF、綠 #34C759、
+   紅 #FF3B30、橘 #FF9500（深色用 iOS 深色變體）。版面尺寸/點擊區不變，
+   總覽與設定一屏高度維持。 */
+:root {
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-subtle: #e9e9ee;
+  --surface-hover: #dedee3;
+  --text: #000000;
+  --text-secondary: #3c3c43;
+  --text-muted: #6e6e73;
+  --border: rgba(60, 60, 67, 0.16);
+  --border-strong: rgba(60, 60, 67, 0.30);
+  --primary: #007aff;
+  --primary-soft: rgba(0, 122, 255, 0.12);
+  --primary-border: rgba(0, 122, 255, 0.35);
+  --primary-text: #0066cc;
+  --success: #34c759;
+  --success-soft: rgba(52, 199, 89, 0.14);
+  --success-border: rgba(52, 199, 89, 0.40);
+  --success-text: #1f7a38;
+  --warning: #ff9500;
+  --warning-soft: rgba(255, 149, 0, 0.14);
+  --warning-border: rgba(255, 149, 0, 0.42);
+  --warning-text: #b25f00;
+  --danger: #ff3b30;
+  --danger-soft: rgba(255, 59, 48, 0.10);
+  --danger-border: rgba(255, 59, 48, 0.38);
+  --danger-text: #d70015;
+  --btn-success-bg: #248a3d;
+  --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.22);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --focus-ring: #007aff;
+  --glass-bg: rgba(249, 249, 251, 0.82);
+  --seg-bg: rgba(118, 118, 128, 0.12);
+  --seg-active: #ffffff;
+}
+[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-subtle: #2c2c2e;
+  --surface-hover: #3a3a3c;
+  --text: #ffffff;
+  --text-secondary: #ebebf5;
+  --text-muted: #98989f;
+  --border: rgba(84, 84, 88, 0.55);
+  --border-strong: rgba(84, 84, 88, 0.85);
+  --primary: #0a84ff;
+  --primary-soft: rgba(10, 132, 255, 0.20);
+  --primary-border: rgba(10, 132, 255, 0.50);
+  --primary-text: #409cff;
+  --success: #30d158;
+  --success-soft: rgba(48, 209, 88, 0.18);
+  --success-border: rgba(48, 209, 88, 0.45);
+  --success-text: #30d158;
+  --warning: #ff9f0a;
+  --warning-soft: rgba(255, 159, 10, 0.18);
+  --warning-border: rgba(255, 159, 10, 0.45);
+  --warning-text: #ff9f0a;
+  --danger: #ff453a;
+  --danger-soft: rgba(255, 69, 58, 0.18);
+  --danger-border: rgba(255, 69, 58, 0.45);
+  --danger-text: #ff6961;
+  --btn-success-bg: #248a3d;
+  --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
+  --focus-ring: #0a84ff;
+  --glass-bg: rgba(28, 28, 30, 0.82);
+  --seg-bg: rgba(118, 118, 128, 0.24);
+  --seg-active: #636366;
+}
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "PingFang TC", "Helvetica Neue", "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+.section-title { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; }
+.card { border: 0; border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+
+/* 按鈕：iOS filled / tinted，圓角 12、按下微縮 */
+.btn { border-radius: 12px; border: 0; font-weight: 600;
+  transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease; }
+.btn:active:not(:disabled) { transform: scale(0.97); opacity: 0.85; }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: none; }
+.btn-primary-soft { background: var(--primary-soft); color: var(--primary-text); }
+.btn-success { background: var(--btn-success-bg); color: #fff; box-shadow: none; }
+.btn-success-soft { background: var(--success-soft); color: var(--success-text); }
+.btn-danger-soft { background: var(--danger-soft); color: var(--danger-text); }
+.btn-outline { background: var(--surface-subtle); color: var(--primary-text); }
+.icon-btn { border-radius: 999px; }
+.form-control { border: 0; border-radius: 12px; background: var(--surface-subtle); }
+.form-control:focus { background: var(--surface); box-shadow: 0 0 0 2px var(--primary); }
+input[type="checkbox"] { accent-color: var(--success); }
+
+/* 總覽 hero：大標題、無左色條、細進度條 iOS 綠 */
+.hero { border: 0; border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+.hero-unit { font-size: 1.32rem; font-weight: 700; letter-spacing: -0.02em; }
+.hero-time { font-weight: 700; letter-spacing: -0.02em; }
+.hero-theme-btn { border: 0; border-radius: 999px; background: var(--surface-subtle); }
+.hero-progress-track { border-radius: 999px; background: var(--surface-subtle); }
+.hero-progress-fill { background: var(--success); border-radius: 999px; }
+.stat-tile { border: 0; border-radius: var(--radius-md); background: var(--surface);
+  box-shadow: var(--shadow-md); }
+.stat-value { font-weight: 700; letter-spacing: -0.02em; }
+
+/* Segmented control */
+.segmented { background: var(--seg-bg); border: 0; border-radius: 10px; }
+.seg-btn { border-radius: 8px; color: var(--text-secondary); font-weight: 600;
+  transition: transform 0.12s ease, background 0.15s ease; }
+.seg-btn:active { transform: scale(0.97); }
+.seg-btn.active { background: var(--seg-active); color: var(--text); border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14); }
+.st-tab { border: 0; border-radius: 999px; background: var(--seg-bg);
+  color: var(--text-secondary); font-weight: 600;
+  transition: transform 0.12s ease, background 0.15s ease; }
+.st-tab:active { transform: scale(0.96); }
+.st-tab.active { background: var(--primary); color: #fff; }
+
+/* 統計表：細分隔線、表頭灰字 */
+.data-table th { background: transparent; color: var(--text-muted);
+  border-bottom: 0.5px solid var(--border-strong); }
+.data-table td { border-bottom: 0.5px solid var(--border); }
+.data-table tr:last-child td { border-bottom: 0; }
+
+/* 點名計數卡 */
+.mini-stat-btn { border: 0; border-radius: var(--radius-md); background: var(--surface);
+  box-shadow: var(--shadow-md); transition: transform 0.12s ease; }
+.mini-stat-btn:active { transform: scale(0.97); }
+
+/* 紀錄/設定列：iOS grouped list 細分隔線 */
+.his-item, .group-card { border: 0; border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md); }
+.person-row { border-bottom: 0.5px solid var(--border); }
+.person-row:last-child { border-bottom: 0; }
+.group-add, .new-group-btn { border-radius: 12px; }
+.reason-chip { border: 0; border-radius: 999px; background: var(--surface-subtle); }
+
+/* iOS 開關：綠底、白鈕 */
+.switch { width: 51px; height: 31px; }
+.switch-slider { background: rgba(120, 120, 128, 0.32); }
+.switch-slider::before { width: 27px; height: 27px; left: 2px; top: 2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.switch input:checked + .switch-slider { background: #34c759; }
+.switch input:checked + .switch-slider::before { transform: translateX(20px); }
+
+/* 毛玻璃：底欄、彈窗、選單、Toast、儲存列 */
+.bottom-nav { background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-top: 0.5px solid var(--border); }
+.nav-item { color: var(--text-muted); font-weight: 500; }
+.nav-item.active { color: var(--primary); }
+.nav-item.active::before { display: none; }
+.modal-overlay { background: rgba(0, 0, 0, 0.40);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.modal-box { background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 0; border-radius: var(--radius-lg); }
+.modal-title { font-size: 1.22rem; font-weight: 700; letter-spacing: -0.02em; }
+.opt-btn { border: 0; border-radius: 12px; background: var(--surface-subtle);
+  transition: transform 0.12s ease, background 0.12s ease; }
+.opt-btn:active { transform: scale(0.96); }
+.opt-btn.is-active { background: var(--primary); color: #fff; }
+.opt-btn.opt-present { background: var(--success-soft); color: var(--success-text); }
+.opt-btn.opt-present.is-active { background: var(--btn-success-bg); color: #fff; }
+.lock-row { border: 0; border-radius: 12px; background: var(--surface-subtle); }
+.pop-menu { background: var(--glass-bg); border: 0; border-radius: 14px;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%); box-shadow: var(--shadow-lg); }
+.pop-menu button { border-bottom: 0.5px solid var(--border); }
+.pop-menu button:last-child { border-bottom: 0; }
+.setup-save-dock { background: var(--glass-bg); border: 0; border-radius: 16px;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%); box-shadow: var(--shadow-lg); }
+.toast { background: rgba(28, 28, 30, 0.88); color: #fff; border-radius: 999px;
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%); }
+[data-theme="dark"] .toast { background: rgba(242, 242, 247, 0.92); color: #000; }
+#view-home .hero-unit { font-size: 1.28rem; }
+
+/* ===== v7.9 視覺精緻化：進度條平滑、深色三階層次、底欄選中圓點 ===== */
+.hero-progress-fill, .progress-bar { transition: width 0.3s ease; }
+:root { --glass-bg: rgba(249, 249, 251, 0.78); }
+[data-theme="dark"] {
+  /* 三階：背景黑 / 卡片 #1C1C1E / 內層 #2C2C2E（浮起 #3A3A3C） */
+  --glass-bg: rgba(28, 28, 30, 0.74);
+  --seg-active: #48484a;
+}
+[data-theme="dark"] .card, [data-theme="dark"] .hero,
+[data-theme="dark"] .stat-tile, [data-theme="dark"] .mini-stat-btn,
+[data-theme="dark"] .his-item, [data-theme="dark"] .group-card,
+[data-theme="dark"] .velcro-zone {
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.07), var(--shadow-md);
+}
+/* 底部導覽選中圓點（圖示/標籤下方，iOS 風） */
+.nav-item::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 5px; height: 5px;
+  border-radius: 999px;
+  background: var(--primary);
+  opacity: 0;
+  transform: translateX(-50%) scale(0.5);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.nav-item.active::after { opacity: 1; transform: translateX(-50%) scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-progress-fill, .progress-bar, .nav-item::after {
+    transition: none !important;
+  }
+}
+
 
 /* ===== v7.5 魔鬼氈看板（上中下三區）=====
    上未點 / 中實到 / 下事故（依原因分組），整頁捲動。
@@ -1832,8 +2053,8 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
   min-height: 58px;
   padding: 7px 4px 6px;
   border: 1.5px solid currentColor;
-  border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
   background: #fff;
   color: var(--text);
   font-size: 0.95rem;
@@ -1854,7 +2075,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
   inset: 3px;
   border: 1.5px dashed currentColor;
   opacity: 0.55;
-  border-radius: 4px;
+  border-radius: 7px;
   pointer-events: none;
 }
 .patch .patch-rank {
@@ -1877,9 +2098,9 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
   opacity: 0.92;
   margin-top: 1px;
 }
-.patch.rank-off { color: #b3261e; }
-.patch.rank-nco { color: #1d4ed8; }
-.patch.rank-sol { color: #1e7a46; }
+.patch.rank-off { color: #d70015; }
+.patch.rank-nco { color: #0066cc; }
+.patch.rank-sol { color: #248a3d; }
 /* 訓員：淡綠字白底對比不足，字用深綠、邊框與縫線用淡綠區分士兵 */
 .patch.rank-tra { color: #2e7d52; border-color: #8fd0a8; }
 .patch.rank-tra::after { border-color: #6fbf8f; opacity: 0.8; }
@@ -2012,6 +2233,90 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
 #modal #m-lock { width: 22px; height: 22px; flex: 0 0 auto; }
 #modal .modal-footer-grid { flex: 0 0 auto; }
 #modal .modal-footer-grid .btn { min-height: 48px; font-size: 1rem; }
+
+/* v7.8 iOS：名牌圓角加大、色系微調（白底彩字/虛線縫邊保留）；
+   區底改卡片面、紀錄時段選中改 iOS 藍實心 */
+.velcro-zone { background: var(--surface); border: 0; box-shadow: var(--shadow-md); }
+.reason-group + .reason-group { border-top: 0.5px solid var(--border); }
+.his-period-btn { border: 0; border-radius: 12px; background: var(--surface-subtle);
+  transition: transform 0.12s ease, background 0.12s ease; }
+.his-period-btn:active { transform: scale(0.97); }
+.his-period-btn.active { background: var(--primary); color: #fff; box-shadow: none; }
+.his-custom.active { background: var(--surface); box-shadow: 0 0 0 2px var(--primary); }
+.add-reason-row button { border-radius: 12px; }
+
+/* ===== v7.9 視覺精緻化（只換皮/微動畫，功能版面不動）=====
+   名牌微漸層＋撕貼陰影、拖曳/選取浮起傾斜、區標題色點＋人數膠囊、
+   數字輕跳、空狀態打勾。動畫 150–300ms，reduced-motion 全關。 */
+.patch {
+  background-color: #fff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #f2f2f5 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10), 0 3px 8px rgba(0, 0, 0, 0.10);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.patch.selected {
+  transform: translateY(-3px) rotate(-2deg) scale(1.05);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.30);
+}
+@keyframes patch-lift {
+  from { transform: rotate(0deg) scale(1); }
+  to { transform: rotate(2deg) scale(1.05); }
+}
+.patch-clone {
+  transform: rotate(2deg) scale(1.05);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.38);
+  animation: patch-lift 0.15s ease;
+}
+
+/* 區標題：色點＋人數膠囊 */
+.velcro-zone-head { align-items: center; }
+.vc-dot {
+  flex: 0 0 auto;
+  width: 8px; height: 8px;
+  border-radius: 999px;
+  background: #8e8e93;
+}
+.zone-p .vc-dot { background: var(--success); }
+.zone-e .vc-dot { background: var(--warning); }
+.velcro-zone-head .vc-count,
+.reason-head .vc-count {
+  display: inline-block;
+  min-width: 26px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+.reason-head { align-items: center; }
+.reason-head .vc-count { min-width: 22px; padding: 0 7px; font-size: 0.8rem; }
+
+/* 數字輕跳（人數變化時由 JS 加 .num-pop） */
+@keyframes num-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+.num-pop { display: inline-block; animation: num-pop 0.25s ease; }
+.stat-value, .mini-stat-btn b { display: inline-block; }
+
+/* 空狀態：未點清空打勾、其餘淡提示（高度與舊「—」相近，不撐高） */
+.velcro-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 0 12px;
+}
+.velcro-empty svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.velcro-empty.done { color: var(--success-text); font-weight: 700; font-size: 0.88rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .patch, .patch-clone, .num-pop { animation: none !important; transition: none !important; }
+}
 
 </style>
 </head>
@@ -4138,6 +4443,27 @@ function confirmFullReset() {
   ];
   var selected = null; // 點選模式選中的姓名
   var lastTap = { name: '', t: 0 };
+  var prevCounts = {}; // v7.9 人數變化輕跳：記上次區/組人數
+
+  // 數字變化時加 .num-pop 輕跳（首次渲染不跳）
+  function popIfChanged(el, key, val) {
+    if (prevCounts[key] !== undefined && prevCounts[key] !== val)
+      el.classList.add('num-pop');
+    prevCounts[key] = val;
+  }
+  function setNum(id, val) {
+    var el = document.getElementById(id);
+    var first = prevCounts['num-' + id] === undefined;
+    prevCounts['num-' + id] = val;
+    if (el.textContent !== String(val)) {
+      el.textContent = val;
+      if (!first) {
+        el.classList.remove('num-pop');
+        void el.offsetWidth; // 重啟動畫
+        el.classList.add('num-pop');
+      }
+    }
+  }
 
   function zoneOf(name) {
     var s = D.st[name];
@@ -4180,9 +4506,9 @@ function confirmFullReset() {
 
   function renderBoard() {
     var st = computeStats(D);
-    document.getElementById('r-pres').textContent = st.present;
-    document.getElementById('r-excused').textContent = st.excused;
-    document.getElementById('r-pending').textContent = st.pending;
+    setNum('r-pres', st.present);
+    setNum('r-excused', st.excused);
+    setNum('r-pending', st.pending);
     document.getElementById('r-progress-bar').style.width = st.pct + '%';
     ['ms-p', 'ms-e', 'ms-u'].forEach(function (id) {
       document.getElementById(id).classList.remove('active');
@@ -4235,7 +4561,16 @@ function confirmFullReset() {
       head.type = 'button';
       head.className = 'velcro-zone-head';
       head.dataset.zone = zone.key;
-      head.innerHTML = zone.label + '<span class="vc-count">' + inZone.length + '</span>';
+      var dot = document.createElement('span');
+      dot.className = 'vc-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      head.appendChild(dot);
+      head.appendChild(document.createTextNode(zone.label));
+      var zc = document.createElement('span');
+      zc.className = 'vc-count';
+      zc.textContent = inZone.length;
+      popIfChanged(zc, 'zone-' + zone.key, inZone.length);
+      head.appendChild(zc);
       head.onclick = function (e) {
         e.stopPropagation();
         if (selected) movePatch(selected, { zone: zone.key, reason: null });
@@ -4243,7 +4578,7 @@ function confirmFullReset() {
       zoneEl.appendChild(head);
 
       if (zone.key === 'e') {
-        if (!inZone.length) zoneEl.appendChild(emptyMark());
+        if (!inZone.length) zoneEl.appendChild(emptyMark(zone.key));
         reasonOrder(people).forEach(function (reason) {
           var inGroup = inZone.filter(function (p) { return D.st[p.name] === reason; });
           if (!inGroup.length) return; // 無人組不顯示
@@ -4265,6 +4600,7 @@ function confirmFullReset() {
           var gc = document.createElement('span');
           gc.className = 'vc-count';
           gc.textContent = inGroup.length;
+          popIfChanged(gc, 'reason-' + reason, inGroup.length);
           gHead.appendChild(gc);
           gHead.onclick = function (e) {
             e.stopPropagation();
@@ -4275,7 +4611,7 @@ function confirmFullReset() {
           zoneEl.appendChild(groupEl);
         });
       } else {
-        if (!inZone.length) zoneEl.appendChild(emptyMark());
+        if (!inZone.length) zoneEl.appendChild(emptyMark(zone.key));
         else zoneEl.appendChild(patchGrid(inZone));
       }
       board.appendChild(zoneEl);
@@ -4283,10 +4619,18 @@ function confirmFullReset() {
     grid.appendChild(board);
   }
 
-  function emptyMark() {
+  // v7.9 空狀態：未點清空打勾「全點完了」，實到/事故淡提示
+  function emptyMark(zoneKey) {
     var em = document.createElement('div');
-    em.className = 'velcro-empty';
-    em.textContent = '—';
+    em.className = 'velcro-empty' + (zoneKey === 'u' ? ' done' : '');
+    if (zoneKey === 'u') {
+      em.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
+      em.appendChild(document.createTextNode('全點完了'));
+    } else {
+      em.textContent = zoneKey === 'p' ? '尚無實到' : '無事故';
+    }
     return em;
   }
 
@@ -4459,6 +4803,25 @@ function confirmFullReset() {
 
   // 覆寫點名頁渲染與上方統計鈕（改為捲動到對應區＋高亮，不再篩選）
   renderRoster = renderBoard;
+  // v7.9 總覽數字變化輕跳：包住原 renderDashboard 比對前後值
+  var origRenderDashboard = renderDashboard;
+  var dashFirst = true;
+  renderDashboard = function () {
+    var ids = ['d-total', 'd-pres', 'd-exc', 'd-abs'];
+    var before = ids.map(function (id) {
+      return document.getElementById(id).textContent;
+    });
+    origRenderDashboard();
+    ids.forEach(function (id, i) {
+      var el = document.getElementById(id);
+      if (!dashFirst && before[i] !== el.textContent) {
+        el.classList.remove('num-pop');
+        void el.offsetWidth;
+        el.classList.add('num-pop');
+      }
+    });
+    dashFirst = false;
+  };
   toggleStatusFilter = function (stKey) {
     renderBoard();
     var zone = document.querySelector('.velcro-zone.zone-' + stKey);
