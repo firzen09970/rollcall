@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v8.3</title>
+<title>部隊點名系統 v8.4</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1966,6 +1966,56 @@ input[type="checkbox"] { accent-color: var(--success); }
 #view-home .home-quick-row .btn,
 #view-home .report-actions .btn { min-height: 44px; padding: 8px 12px; }
 
+/* ===== v8.4 質感優化（ui_design_taste 審查 P1/P2，只換皮/動畫）=====
+   動畫數字照 Emil：按壓 120ms、彈窗 180ms ease-out、高頻切頁/數字克制；
+   陰影統一光源（正上方、柔邊）、字重階梯收斂、次要文字對比加深。
+   大膽只花在魔鬼氈名牌（board.css），其餘介面安靜。 */
+:root {
+  --text-muted: #636366;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.16), 0 24px 56px rgba(0, 0, 0, 0.18);
+  --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+[data-theme="dark"] {
+  --text-muted: #aeaeb2;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.40), 0 4px 14px rgba(0, 0, 0, 0.40);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55), 0 24px 56px rgba(0, 0, 0, 0.60);
+}
+/* 切頁是高頻操作：140ms 微淡入，不位移搶戲 */
+.page-view.active { animation: fadeUp 0.14s var(--ease-out); }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* 彈窗進場：180ms ease-out，微縮放＋上浮（原版只有遮罩淡入） */
+.modal-overlay.show { animation: fadeIn 0.16s ease-out; }
+.modal-overlay.show .modal-box { animation: modal-in 0.18s var(--ease-out); }
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pop-menu { animation: modal-in 0.15s var(--ease-out); transform-origin: top right; }
+/* Toast：spring 感進場，仍 200ms 內結束 */
+.toast { transition: opacity 0.16s ease-out, transform 0.2s var(--ease-spring); }
+/* 按壓回饋統一 120ms ease-out；segmented 背景同步 */
+.btn, .seg-btn, .st-tab, .opt-btn, .his-period-btn, .mini-stat-btn {
+  transition: transform 0.12s var(--ease-out), opacity 0.12s ease-out,
+    background-color 0.12s ease-out, color 0.12s ease-out;
+}
+/* 焦點可見（鍵盤/外接裝置），不靠顏色 alone */
+.btn:focus-visible, .seg-btn:focus-visible, .st-tab:focus-visible,
+.opt-btn:focus-visible, .nav-item:focus-visible, .icon-btn:focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-view.active, .modal-overlay.show, .modal-overlay.show .modal-box,
+  .pop-menu { animation: none !important; }
+  .toast { transition: none !important; }
+}
+
 
 /* ===== v7.5 魔鬼氈看板（上中下三區）=====
    上未點 / 中實到 / 下事故（依原因分組），整頁捲動。
@@ -2509,6 +2559,59 @@ input[type="checkbox"] { accent-color: var(--success); }
 .swipe-hint.armed { background: var(--success); color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .patch.swipe-snap, .patch.swipe-out { transition: none !important; }
+}
+
+/* ===== v8.4 質感優化：名牌是主角，其餘降噪 =====
+   名牌縫邊/漸層精緻化、字重 800→700 階梯、drop-hot 柔化、
+   數字輕跳克制（高頻）、右滑彈回 spring、拖曳 clone 落定/飛回。 */
+.patch {
+  background-image: linear-gradient(180deg, #ffffff 0%, #f6f6f8 55%, #efeff2 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.16s var(--ease-out), box-shadow 0.16s ease-out;
+}
+.patch::after { inset: 4px; opacity: 0.45; }
+.patch .patch-name { font-weight: 700; letter-spacing: 0.01em; }
+.patch .patch-rank { opacity: 0.85; }
+.velcro-zone-head { font-weight: 700; letter-spacing: -0.01em; }
+#view-roster .mini-stat-btn b { font-weight: 700; }
+.swipe-hint { font-weight: 700; }
+/* drop-hot：拿掉虛線框噪音，改柔和底色＋內圈 */
+.velcro-zone.drop-hot, .reason-group.drop-hot {
+  outline: none;
+  border-color: transparent;
+  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 1.5px var(--primary-border), var(--shadow-md);
+  transition: background-color 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+.reason-group.drop-hot { box-shadow: inset 0 0 0 1.5px var(--primary-border); }
+/* 數字輕跳：點名是高頻操作，180ms 小幅即可 */
+@keyframes num-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+.num-pop { animation: num-pop 0.18s var(--ease-out); }
+.hero-progress-fill, .progress-bar { transition: width 0.25s var(--ease-out); }
+/* 右滑：彈回 spring、滑出帶速度（JS 依速度設時長） */
+.patch.swipe-snap { transition: transform 0.26s var(--ease-spring); }
+.patch.swipe-out { transition: transform 0.15s ease-in, opacity 0.15s ease-in; }
+.swipe-hint { transition: background-color 0.1s ease-out, color 0.1s ease-out; }
+/* 拖曳 clone：跟手 1:1（JS 抓取偏移）、放開落定/飛回原位 */
+.patch-clone { will-change: left, top, transform, opacity; }
+.patch-clone.settle {
+  transition: transform 0.14s var(--ease-out), opacity 0.14s ease-out;
+  opacity: 0;
+}
+.patch-clone.fly-back {
+  transition: left 0.24s var(--ease-spring), top 0.24s var(--ease-spring),
+    transform 0.24s var(--ease-spring), box-shadow 0.24s ease-out;
+  transform: rotate(0deg) scale(1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.08);
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .patch-clone.settle, .patch-clone.fly-back { transition: none !important; }
 }
 
 </style>
@@ -4904,9 +5007,13 @@ function confirmFullReset() {
 
     el.addEventListener('pointerdown', function (e) {
       if (e.button !== undefined && e.button > 0) return;
+      // 動畫中可接住：清掉還在落定/飛回的 clone，不擋新操作
+      document.querySelectorAll('.patch-clone.settle, .patch-clone.fly-back')
+        .forEach(function (c) { c.remove(); });
       drag = {
         id: e.pointerId, x0: e.clientX, y0: e.clientY,
         active: false, clone: null, hot: null, t: Date.now(),
+        samples: [], grabX: 0, grabY: 0, src: null,
         swipe: false, hint: null, zone0: zoneOf(name),
         // 第二次快速點按同一名牌：可能是雙擊，放開時優先判定（見 finish）
         maybeDouble: lastTap.name === name && Date.now() - lastTap.t < DOUBLE_TAP_MS
@@ -4939,7 +5046,7 @@ function confirmFullReset() {
       if (snapBack) {
         el.classList.add('swipe-snap');
         el.style.transform = '';
-        setTimeout(function () { el.classList.remove('swipe-snap'); }, 200);
+        setTimeout(function () { el.classList.remove('swipe-snap'); }, 280);
       } else {
         el.style.transform = '';
       }
@@ -4977,17 +5084,26 @@ function confirmFullReset() {
         var clone = el.cloneNode(true);
         clone.classList.add('patch-clone');
         clone.classList.remove('selected');
+        clone.setAttribute('aria-hidden', 'true'); // 拖曳影子不進無障礙樹/計數
         clone.style.width = r.width + 'px';
         clone.style.height = r.height + 'px'; // v8.1: .patch height:100% 等高，clone fixed 定位須明定高，否則拉成視窗高
-        clone.style.left = r.left + 'px';
-        clone.style.top = r.top + 'px';
+        // v8.4 跟手 1:1：記抓取偏移，clone 不跳到手指中心
+        drag.grabX = drag.x0 - r.left; drag.grabY = drag.y0 - r.top;
+        drag.src = { left: r.left, top: r.top };
+        clone.style.left = (e.clientX - drag.grabX) + 'px';
+        clone.style.top = (e.clientY - drag.grabY) + 'px';
         document.body.appendChild(clone);
         drag.clone = clone;
         drag.w = r.width; drag.h = r.height;
         el.classList.add('drag-src');
       }
-      drag.clone.style.left = (e.clientX - drag.w / 2) + 'px';
-      drag.clone.style.top = (e.clientY - drag.h / 2) + 'px';
+      drag.clone.style.left = (e.clientX - drag.grabX) + 'px';
+      drag.clone.style.top = (e.clientY - drag.grabY) + 'px';
+      // 速度取樣（放開落定帶慣性）
+      var now = Date.now();
+      drag.samples.push({ t: now, x: e.clientX, y: e.clientY });
+      while (drag.samples.length > 2 && now - drag.samples[0].t > 100)
+        drag.samples.shift();
       var hot = targetAt(e.clientX, e.clientY);
       if (hot !== drag.hot) {
         clearHot();
@@ -5006,8 +5122,43 @@ function confirmFullReset() {
       var pressMs = Date.now() - drag.t;
       var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
       var flick = !cancelled && isSwipeFlick(dx, dy, pressMs);
-      if (drag.clone) drag.clone.remove();
-      el.classList.remove('drag-src');
+      var clone = drag.clone, src = drag.src;
+      var vel = { x: 0, y: 0 }, sm = drag.samples;
+      if (sm.length > 1) {
+        var span = sm[sm.length - 1].t - sm[0].t;
+        if (span >= 30) {
+          vel.x = (sm[sm.length - 1].x - sm[0].x) / span;
+          vel.y = (sm[sm.length - 1].y - sm[0].y) / span;
+        }
+      }
+      var reducedMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function settleClone() { // 落區：帶速度慣性淡出落定，不擋後續操作
+        if (!clone) return;
+        if (reducedMotion) { clone.remove(); return; }
+        var tx = Math.max(-60, Math.min(60, vel.x * 90));
+        var ty = Math.max(-60, Math.min(60, vel.y * 90));
+        clone.classList.add('settle');
+        clone.style.transform = 'translate(' + tx + 'px,' + ty +
+          'px) rotate(0deg) scale(0.98)';
+        setTimeout(function () { clone.remove(); }, 160);
+      }
+      function flyBackClone() { // 沒落區：spring 飛回原位再消失
+        if (!clone) { el.classList.remove('drag-src'); return; }
+        if (reducedMotion || !src) {
+          clone.remove(); el.classList.remove('drag-src'); return;
+        }
+        clone.classList.add('fly-back');
+        clone.style.left = src.left + 'px';
+        clone.style.top = src.top + 'px';
+        setTimeout(function () {
+          clone.remove(); el.classList.remove('drag-src');
+        }, 260);
+      }
+      if (cancelled || (maybeDouble && pressMs < 400)) {
+        if (clone) clone.remove();
+        el.classList.remove('drag-src');
+      }
       clearHot();
       if (wasSwipe) {
         if (flick && !(maybeDouble && dx < SWIPE_MIN_DX)) {
@@ -5015,13 +5166,16 @@ function confirmFullReset() {
           if (drag.hint) { drag.hint.remove(); drag.hint = null; }
           el.classList.remove('swiping');
           el.classList.add('swipe-out');
-          el.style.transform = 'translateX(140px)';
+          // 滑越快滑出越快越遠（速度帶進 settle）
+          var swipeVel = dx / Math.max(pressMs, 1);
+          var outMs = Math.round(Math.max(110, Math.min(170, 175 - swipeVel * 45)));
+          el.style.transitionDuration = outMs + 'ms';
+          el.style.transform = 'translateX(' +
+            Math.min(220, 140 + swipeVel * 60) + 'px)';
           drag = null;
           lastTap = { name: '', t: 0 };
-          var reduced = window.matchMedia &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function () { movePatch(name, { zone: 'p', reason: null }); },
-            reduced ? 0 : 150);
+            reducedMotion ? 0 : outMs);
           return;
         }
         clearSwipe(!cancelled); // 未達門檻/太慢/取消：彈回原位不改狀態
@@ -5043,6 +5197,8 @@ function confirmFullReset() {
       // 慢速拖曳 pressMs 超門檻，照常落區判定
       if (wasActive && flick) {
         lastTap = { name: '', t: 0 };
+        el.classList.remove('drag-src');
+        settleClone();
         movePatch(name, { zone: 'p', reason: null });
         return;
       }
@@ -5058,7 +5214,13 @@ function confirmFullReset() {
       }
       if (wasActive) {
         lastTap = { name: '', t: 0 };
-        if (hot) movePatch(name, targetOf(hot));
+        if (hot) {
+          el.classList.remove('drag-src');
+          settleClone();
+          movePatch(name, targetOf(hot));
+        } else {
+          flyBackClone(); // 沒落區飛回原位（drag-src 飛完才清）
+        }
         return;
       }
       // 點按：選取/取消選取；鎖定開彈窗
