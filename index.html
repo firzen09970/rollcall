@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v8.5</title>
+<title>部隊點名系統 v8.6</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -2032,6 +2032,61 @@ input[type="checkbox"] { accent-color: var(--success); }
   margin-bottom: 10px;
 }
 #report-modal .modal-footer-grid .btn { min-height: 44px; padding: 8px 14px; }
+
+/* ===== v8.6 總覽/紀錄/設定固定一屏：整頁不捲，中間區 flex 內捲；
+   點名三區維持整頁捲動。body 原 padding-bottom 含底欄＋28px，
+   固定頁啟用時收掉多出的 28px，文件高恰為 100dvh 不產生捲軸 ===== */
+body:has(#view-home.active, #view-history.active, #view-setup.active) {
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom, 0px));
+}
+#view-home.active, #view-history.active, #view-setup.active {
+  display: flex; flex-direction: column;
+  height: calc(100dvh - var(--nav-height) - var(--safe-bottom, 0px));
+  overflow: hidden;
+}
+/* 總覽：頂卡/數字/快按/分頁/回報固定，統計表與明細區內捲 */
+#view-home .hero, #view-home .stats-grid, #view-home .home-quick-row,
+#view-home .segmented, #view-home .report-actions { flex: 0 0 auto; }
+#view-home .dash-panel.active {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;
+}
+#view-home .dash-panel .card {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+#view-home #detail-content { max-height: none; }
+/* 紀錄：日期/時段/自訂/存入讀取固定，歷史清單內捲 */
+#view-history { padding: 10px 12px 12px; }
+#view-history > .card, #view-history > .section-header { flex: 0 0 auto; }
+#view-history #his-list {
+  flex: 1 1 auto; min-height: 0; margin-bottom: 0; padding-bottom: 2px;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+/* 空盒根因一：tip-box 文字 v6.7 已砍，只剩空白文字節點，
+   :empty 不成立而留下空圓角盒；文字既已移除，整盒不顯示 */
+#view-history .tip-box { display: none; }
+/* 設定：單位/備份/重置固定，人員卡伸縮、列表內捲（沿用 people-list） */
+#view-setup .setup-top, #view-setup .setup-row-card { flex: 0 0 auto; }
+#view-setup .setup-people {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+}
+#view-setup .setup-tabs { flex: 0 0 auto; }
+#view-setup .setup-editor.active { flex: 1 1 auto; min-height: 0; height: auto; }
+/* 空盒根因二：batch-box 關閉時 summary 被隱藏，盒子 padding/底色
+   仍渲染成人員列表上方空膠囊；未展開整盒不顯示，展開照常 */
+#view-setup .batch-box:not([open]) { display: none; }
+/* 空盒根因三：Toast opacity 0 時 backdrop-filter 毛玻璃在 Chrome
+   仍渲染成底部空膠囊；未顯示時 visibility 隱藏，退場後才切換 */
+.toast {
+  visibility: hidden;
+  transition: opacity 0.16s ease-out, transform 0.2s var(--ease-spring),
+    visibility 0s linear 0.2s;
+}
+.toast.show {
+  visibility: visible;
+  transition: opacity 0.16s ease-out, transform 0.2s var(--ease-spring),
+    visibility 0s;
+}
 
 
 /* ===== v7.5 魔鬼氈看板（上中下三區）=====
