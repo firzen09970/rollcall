@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v8.1</title>
+<title>部隊點名系統 v8.2</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -4593,7 +4593,10 @@ function confirmFullReset() {
    拖入事故區（非特定組）開原有原因彈窗，取消不改狀態；
    落在特定原因組（區內組間或區外拖入）直接改該原因，不開彈窗。
    鎖定者不可移動，點按開彈窗（可解鎖）；雙擊開彈窗。
-   v7.5 備註功能移除，彈窗精簡一屏。 */
+   v7.5 備註功能移除，彈窗精簡一屏。
+   v8.2 修雙擊亂跑：第二次快速點按微滑會啟動拖曳、放開落在別區跳走；
+   改為第二次點按（450ms 內按下、400ms 內放開）一律判定雙擊開彈窗、
+   不執行拖放，並吞掉隨後的合成 click 防穿透到彈窗按鈕。 */
 (function () {
   var ZONES = [
     { key: 'u', label: '未點' },
@@ -4602,6 +4605,19 @@ function confirmFullReset() {
   ];
   var selected = null; // 點選模式選中的姓名
   var lastTap = { name: '', t: 0 };
+  var DOUBLE_TAP_MS = 450; // 第二次按下距第一次放開在此內算雙擊
+  var swallowClickUntil = 0; // 雙擊開彈窗後吞掉合成 click，防穿透誤觸彈窗按鈕
+  document.addEventListener('click', function (e) {
+    if (e.detail > 0 && Date.now() < swallowClickUntil) {
+      swallowClickUntil = 0;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  function openModalFromTap(name) {
+    swallowClickUntil = Date.now() + 300;
+    openModal(name);
+  }
   var prevCounts = {}; // v7.9 人數變化輕跳：記上次區/組人數
 
   // 數字變化時加 .num-pop 輕跳（首次渲染不跳）
@@ -4631,6 +4647,7 @@ function confirmFullReset() {
 
   // target: { zone: 'u'|'p'|'e', reason: '休假'|null }
   function movePatch(name, target) {
+    lastTap = { name: '', t: 0 }; // 移動後清雙擊紀錄，避免殘留誤判
     if (D.lck[name]) { selected = null; openModal(name); return; }
     if (target.reason) {
       if (D.st[name] === target.reason) { selected = null; renderBoard(); return; }
@@ -4849,7 +4866,9 @@ function confirmFullReset() {
       if (e.button !== undefined && e.button > 0) return;
       drag = {
         id: e.pointerId, x0: e.clientX, y0: e.clientY,
-        active: false, clone: null, hot: null, t: Date.now()
+        active: false, clone: null, hot: null, t: Date.now(),
+        // 第二次快速點按同一名牌：可能是雙擊，放開時優先判定（見 finish）
+        maybeDouble: lastTap.name === name && Date.now() - lastTap.t < DOUBLE_TAP_MS
       };
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
     });
@@ -4890,26 +4909,31 @@ function confirmFullReset() {
       if (!drag || e.pointerId !== drag.id) return;
       var wasActive = drag.active;
       var hot = drag.hot;
+      var maybeDouble = drag.maybeDouble;
+      var pressMs = Date.now() - drag.t;
       if (drag.clone) drag.clone.remove();
       el.classList.remove('drag-src');
       clearHot();
       drag = null;
       if (cancelled) return;
-      if (wasActive) {
-        if (hot) movePatch(name, targetOf(hot));
-        return;
-      }
-      // 點按：選取/取消選取；鎖定開彈窗；雙擊開彈窗改原因
-      var now = Date.now();
-      if (lastTap.name === name && now - lastTap.t < 350) {
+      // v8.2 雙擊優先：第二次快速點按即使微滑啟動拖曳、滑進別區，
+      // 也只開彈窗不移動（舊版在此把名牌拖放跳走）。按住超過 400ms
+      // 才放開視為刻意拖曳，照常落區。
+      if (maybeDouble && pressMs < 400) {
         lastTap = { name: '', t: 0 };
         selected = null;
-        openModal(name);
+        openModalFromTap(name);
         renderBoard();
         return;
       }
-      lastTap = { name: name, t: now };
-      if (D.lck[name]) { openModal(name); return; }
+      if (wasActive) {
+        lastTap = { name: '', t: 0 };
+        if (hot) movePatch(name, targetOf(hot));
+        return;
+      }
+      // 點按：選取/取消選取；鎖定開彈窗
+      lastTap = { name: name, t: Date.now() };
+      if (D.lck[name]) { lastTap = { name: '', t: 0 }; openModalFromTap(name); return; }
       selected = selected === name ? null : name;
       renderBoard();
     }
