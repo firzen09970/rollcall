@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v8.6</title>
+<title>部隊點名系統 v8.7</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -2088,6 +2088,32 @@ body:has(#view-home.active, #view-history.active, #view-setup.active) {
     visibility 0s;
 }
 
+/* ===== v8.7 設定頁固定修復：v8.6 在手機仍可整頁滑的根因是
+   body min-height:100vh（原版）與固定頁 height:100dvh 不一致——
+   Android Chrome 工具列顯示時 100vh 比 100dvh 高一截，文件被
+   min-height 撐出可捲高度，設定頁在人員列表上滑動最容易帶動整頁。
+   修法：body 改 100dvh；固定頁改由 JS 切換 body.fixed-page 鎖定
+   （不依賴 :has）；設定頁高度/下距/min-height 鏈直接掛自身選擇器
+   明定，蓋掉原版 #view-setup padding-bottom:108px 舊規則。 ===== */
+body { min-height: 100dvh; }
+body.fixed-page {
+  height: 100dvh; overflow: hidden;
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom, 0px));
+}
+#view-setup.active {
+  display: flex; flex-direction: column;
+  height: calc(100dvh - var(--nav-height) - var(--safe-bottom, 0px));
+  max-height: calc(100dvh - var(--nav-height) - var(--safe-bottom, 0px));
+  overflow: hidden;
+  padding: 10px 12px 12px;
+}
+#view-setup .setup-people { overflow: hidden; }
+#view-setup .setup-editor.active { overflow: hidden; }
+#view-setup .setup-editor > div[id^="people-"] { min-height: 0; }
+#view-setup .setup-actions { flex: 0 0 auto; }
+#view-setup .batch-panel { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+#view-setup .setup-row-card:last-of-type { margin-bottom: 0; }
+
 
 /* ===== v7.5 魔鬼氈看板（上中下三區）=====
    上未點 / 中實到 / 下事故（依原因分組），整頁捲動。
@@ -3295,6 +3321,7 @@ function switchTab(id) {
   curTab = id;
   document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
   document.getElementById('view-' + id).classList.add('active');
+  document.body.classList.toggle('fixed-page', id !== 'roster');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === id));
 
   if (id === 'home') renderDashboard();
