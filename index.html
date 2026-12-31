@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4ed8" id="meta-theme-color">
 <meta name="description" content="離線可用的手機版部隊點名與回報系統，支援階級統計、分組管理、事故備註、歷史紀錄與一鍵產出值星／營士督回報。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>部隊點名系統 v7.2</title>
+<title>部隊點名系統 v7.3</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -1685,7 +1685,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
 .section-header { margin-bottom: 6px; }
 
 
-/* ===== v7.2 魔鬼氈看板（上中下三區）=====
+/* ===== v7.3 魔鬼氈看板（上中下三區）=====
    上未點 / 中實到 / 下事故（依原因分組），整頁捲動。
    名牌=魔鬼氈貼片：白底彩字、邊框與虛線縫邊同色系、輕陰影，區內網格排列。
    軍官紅字 / 士官藍字 / 士兵綠字 / 訓員深綠字＋淡綠邊（白底對比皆 >4.5:1）。
@@ -1852,6 +1852,27 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
   margin: 0;
   transform: rotate(-2deg) scale(1.04);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+}
+
+/* v7.3 彈窗新增原因列：手機好按（≥48px），輸入字級 16px 防 iOS 自動放大 */
+.add-reason-row {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.add-reason-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 16px;
+}
+.add-reason-row button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 </style>
@@ -2134,6 +2155,12 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent);
 
     <div class="field-label">點名狀態</div>
     <div class="opt-grid" id="m-opts"></div>
+    <div class="add-reason-row">
+      <input type="text" id="m-new-reason" class="form-control" placeholder="新增原因"
+             autocomplete="off" enterkeyhint="done" aria-label="新增事故原因">
+      <button type="button" id="m-add-reason" class="btn btn-primary"
+              onclick="addReasonFromModal()">新增</button>
+    </div>
 
     <div class="lock-row">
       <label for="m-lock" style="cursor:pointer">鎖定</label>
@@ -3980,7 +4007,7 @@ function confirmFullReset() {
 </script>
 <script>
 
-/* ===== v7.2 魔鬼氈看板（上中下三區）=====
+/* ===== v7.3 魔鬼氈看板（上中下三區）=====
    點名頁直排三區：上未點 / 中實到 / 下事故，整頁捲動一眼看全部。
    事故區內依原因分組（原原因清單順序，無人組不顯示）。
    名牌依階級上色、區內網格排列，牌面上下兩行：階級／姓名。
@@ -4329,6 +4356,50 @@ function confirmFullReset() {
       setTimeout(function () { zone.classList.remove('drop-hot'); }, 700);
     }
   };
+
+  // v7.3 事故原因彈窗當場新增原因：寫回 D.rs（設定頁同步）並套用名牌，
+  // 不用跳去設定。已存在直接套用不重複加入；空白不動作。
+  window.addReasonFromModal = function () {
+    var inp = document.getElementById('m-new-reason');
+    // 去前後空白；逗號類分隔字元移除，避免破壞 D.rs 逗號清單格式
+    var r = inp.value.trim().replace(/[,，、\n]+/g, '');
+    if (!r) return;
+    var list = parseReasons(D.rs);
+    if (list.indexOf(r) < 0) {
+      list.push(r);
+      D.rs = list.join(',');
+      // 設定頁 textarea 同步（保留使用者未儲存的編輯，只補上新原因）
+      var ta = document.getElementById('in-rs');
+      var taList = parseReasons(ta.value);
+      if (taList.indexOf(r) < 0) {
+        taList.push(r);
+        ta.value = taList.join(',');
+        if (typeof renderReasonPreview === 'function') renderReasonPreview();
+      }
+    }
+    inp.value = '';
+    setSt(r); // 套用狀態＋備註/鎖定、saveData 持久化、關彈窗、重繪分組
+  };
+  (function () {
+    var inp = document.getElementById('m-new-reason');
+    if (!inp) return;
+    inp.addEventListener('keydown', function (e) {
+      // 中文輸入法選字中的 Enter 不觸發新增
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        window.addReasonFromModal();
+      }
+    });
+    inp.addEventListener('focus', function () {
+      // 鍵盤跳出時把輸入列捲進可視範圍（彈窗本身可捲動）
+      setTimeout(function () {
+        if (inp.scrollIntoView) inp.scrollIntoView({ block: 'center' });
+      }, 250);
+    });
+    // 每次開彈窗清空輸入列，避免殘留上次打的字
+    var origOpenModal = openModal;
+    openModal = function (name) { origOpenModal(name); inp.value = ''; };
+  })();
 
   // 供測試/除錯
   window.__velcro = { movePatch: movePatch, zoneOf: zoneOf, splitRank: splitRank,
